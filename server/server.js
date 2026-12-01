@@ -1222,6 +1222,8 @@ app.post("/api/bookings", async (req, res) => {
     }
 });
 
+require("./adminRoutes")(app, pool, getUserFromRequest);
+
 // =====================================
 // START SERVER
 // =====================================

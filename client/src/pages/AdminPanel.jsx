@@ -1,0 +1,333 @@
+import { useState, useEffect, useCallback } from "react";
+import "./AdminPanel.css";
+import API_URL from "../config.js";
+
+const API = API_URL;
+
+async function call(path, method = "GET", body) {
+  const token = localStorage.getItem("rioToken");
+  const res = await fetch(`${API}/api${path}`, {
+    method,
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || data.message || "Something went wrong. Please try again.");
+  return data;
+}
+
+// ---------- helpers ----------
+const money = (n) => `€${Number(n || 0).toFixed(2)}`;
+const fmt = (d) => new Date(d).toLocaleString("fi-FI", { dateStyle: "short", timeStyle: "short" });
+
+const Btn = ({ kind = "primary", ...p }) => <button {...p} className={`ap-btn ap-${kind}`} />;
+const Field = ({ label, children }) => (
+  <label className="ap-field"><span className="ap-label">{label}</span>{children}</label>
+);
+const Card = ({ children }) => <div className="ap-card">{children}</div>;
+const Empty = ({ text }) => <p className="ap-empty">{text}</p>;
+
+// ---------- main ----------
+export default function AdminPanel() {
+  const [tab, setTab] = useState("dashboard");
+  const [data, setData] = useState({ movies: [], rooms: [], shows: [], bookings: [], stats: null });
+  const [error, setError] = useState("");
+
+  const reload = useCallback(async () => {
+    try {
+      const [movies, rooms, shows, bookings, stats] = await Promise.all([
+        call("/movies"), call("/admin/rooms"), call("/admin/shows"),
+        call("/admin/reservations"), call("/admin/dashboard"),
+      ]);
+      setData({ movies, rooms, shows, bookings, stats });
+      setError("");
+    } catch (e) { setError(e.message); }
+  }, []);
+
+  useEffect(() => { reload(); }, [reload]);
+
+  const act = async (fn, onError = alert) => {
+    try { await fn(); await reload(); return true; }
+    catch (e) { onError(e.message); return false; }
+  };
+
+  const logout = () => {
+    localStorage.removeItem("rioToken");
+    localStorage.removeItem("rioUser");
+    window.dispatchEvent(new Event("authChanged"));
+    window.location.href = "/movies";
+};
+
+  const tabs = [
+    ["dashboard", "Dashboard"], ["movies", "Movies"], ["rooms", "Rooms & Seats"],
+    ["shows", "Showtimes"], ["bookings", "Reservations"],
+  ];
+
+  return (
+    <div className="ap-root">
+      <div className="ap-nav">
+        <h1 className="ap-nav-title">Cinema Admin</h1>
+        {tabs.map(([id, label]) => (
+          <button key={id} onClick={() => setTab(id)} className={`ap-nav-btn ${tab === id ? "ap-active" : ""}`}>
+            {label}
+          </button>
+        ))}
+        <button className="ap-nav-btn" onClick={logout}>Log out</button>
+      </div>
+
+      <div className="ap-main">
+        {error && <p className="ap-error">{error} (Please log in as the owner and try again.)</p>}
+        {tab === "dashboard" && <Dashboard stats={data.stats} />}
+        {tab === "movies" && <Movies movies={data.movies} act={act} />}
+        {tab === "rooms" && <Rooms rooms={data.rooms} act={act} />}
+        {tab === "shows" && <Shows {...data} act={act} />}
+        {tab === "bookings" && <Bookings shows={data.shows} bookings={data.bookings} />}
+      </div>
+    </div>
+  );
+}
+
+// ---------- Dashboard ----------
+function Dashboard({ stats }) {
+  if (!stats) return <Empty text="Loading…" />;
+  return (
+    <div className="ap-stack">
+      <h2 className="ap-title">Dashboard</h2>
+      <div className="ap-grid ap-grid-4">
+        <Card><p className="ap-stat-label">Money earned today</p><p className="ap-stat-num">{money(stats.revenue_today)}</p></Card>
+        <Card><p className="ap-stat-label">Last 7 days</p><p className="ap-stat-num">{money(stats.revenue_week)}</p></Card>
+        <Card><p className="ap-stat-label">All time</p><p className="ap-stat-num">{money(stats.revenue_total)}</p></Card>
+        <Card><p className="ap-stat-label">Tickets sold</p><p className="ap-stat-num">{stats.tickets_total}</p></Card>
+      </div>
+
+      <Card>
+        <h3 className="ap-subtitle">How full are the next showtimes?</h3>
+        {stats.shows.length === 0 && <Empty text="No upcoming showtimes." />}
+        {stats.shows.map((s) => {
+          const pct = s.total ? Math.round((s.sold / s.total) * 100) : 0;
+          return (
+            <div key={s.id}>
+              <div className="ap-between">
+                <span>{s.title} – {s.theater}, {s.room} – {fmt(s.start_at)}</span>
+                <b>{s.sold}/{s.total} seats ({pct}%)</b>
+              </div>
+              <div className="ap-bar"><div className="ap-bar-fill" style={{ width: `${pct}%` }} /></div>
+            </div>
+          );
+        })}
+      </Card>
+
+      <Card>
+        <h3 className="ap-subtitle">Most popular movies</h3>
+        {stats.top_movies.length === 0 && <Empty text="No tickets sold yet." />}
+        {stats.top_movies.map((m) => (
+          <div key={m.title} className="ap-row">
+            <b>{m.title}</b><span>{m.tickets} tickets – {money(m.revenue)}</span>
+          </div>
+        ))}
+      </Card>
+    </div>
+  );
+}
+
+// ---------- Movies ----------
+function Movies({ movies, act }) {
+  const [f, setF] = useState({ title: "", runtimeMin: 100, ageRating: "", posterUrl: "" });
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+
+  const add = async () => {
+    if (!f.title.trim()) return alert("Please type the movie title.");
+    const ok = await act(() => call("/admin/movies", "POST", f));
+    if (ok) setF({ ...f, title: "", posterUrl: "" });
+  };
+  const remove = (m) => {
+    if (confirm(`Delete "${m.title}"? Its showtimes will be removed too.`))
+      act(() => call(`/admin/movies/${m.id}`, "DELETE"));
+  };
+
+  return (
+    <div className="ap-stack">
+      <h2 className="ap-title">Movies</h2>
+      <Card>
+        <div className="ap-grid ap-grid-4">
+          <Field label="Movie title"><input className="ap-input" value={f.title} onChange={set("title")} /></Field>
+          <Field label="Length (minutes)"><input type="number" className="ap-input" value={f.runtimeMin} onChange={set("runtimeMin")} /></Field>
+          <Field label="Age rating (e.g. K12)"><input className="ap-input" value={f.ageRating} onChange={set("ageRating")} /></Field>
+          <Field label="Poster link (optional)"><input className="ap-input" value={f.posterUrl} onChange={set("posterUrl")} /></Field>
+        </div>
+        <div className="ap-mt"><Btn onClick={add}>+ Add movie</Btn></div>
+      </Card>
+      <Card>
+        {movies.length === 0 && <Empty text="No movies yet. Add your first one above." />}
+        {movies.map((m) => (
+          <div key={m.id} className="ap-row">
+            <span><b>{m.title}</b> – {m.runtime_min} min {m.age_rating && `– ${m.age_rating}`}</span>
+            <Btn kind="danger" onClick={() => remove(m)}>Delete</Btn>
+          </div>
+        ))}
+      </Card>
+    </div>
+  );
+}
+
+// ---------- Rooms & Seats ----------
+function Rooms({ rooms, act }) {
+  const [openId, setOpenId] = useState(null);
+  const [seats, setSeats] = useState([]);
+
+  const open = async (id) => {
+    setOpenId(id);
+    try { setSeats(await call(`/admin/rooms/${id}/seats`)); } catch (e) { alert(e.message); }
+  };
+  const toggle = (s) =>
+    act(async () => {
+      await call(`/admin/seats/${s.id}`, "PUT", { isOwnerSeat: !s.is_owner_seat });
+      setSeats((all) => all.map((x) => (x.id === s.id ? { ...x, is_owner_seat: !x.is_owner_seat } : x)));
+    });
+
+  const rows = [];
+  seats.forEach((s) => {
+    let r = rows.find((x) => x.label === s.row_label);
+    if (!r) { r = { label: s.row_label, seats: [] }; rows.push(r); }
+    r.seats.push(s);
+  });
+
+  return (
+    <div className="ap-stack">
+      <h2 className="ap-title">Rooms & Seats</h2>
+      <Card>
+        <div className="ap-wrap">
+          {rooms.map((r) => (
+            <Btn key={r.id} kind={r.id === openId ? "primary" : "secondary"} onClick={() => open(r.id)}>
+              {r.theater} – {r.name} ({r.capacity})
+            </Btn>
+          ))}
+        </div>
+        {!openId && <Empty text="Choose a room to see its seats." />}
+        {openId && (
+          <>
+            <p className="ap-muted">
+              Green seats can be sold. Tap a seat to keep it for yourself (grey) – customers and the counter cannot sell it.
+              Tap again to sell it. ♿ = wheelchair place.
+            </p>
+            <div className="ap-screen">Screen</div>
+            <div className="ap-seats">
+              {rows.map((row) => (
+                <div key={row.label} className="ap-seatrow">
+                  <span className="ap-muted" style={{ width: 28, alignSelf: "center" }}>{row.label}</span>
+                  {row.seats.map((s) => (
+                    <button key={s.id} onClick={() => toggle(s)} className={`ap-seat ${s.is_owner_seat ? "ap-off" : ""}`}>
+                      {s.seat_label}{s.is_wheelchair ? "♿" : ""}
+                    </button>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+      </Card>
+    </div>
+  );
+}
+
+// ---------- Showtimes ----------
+function Shows({ movies, rooms, shows, act }) {
+  const [movieId, setMovieId] = useState("");
+  const [roomId, setRoomId] = useState("");
+  const [startAt, setStartAt] = useState("");
+  const [price, setPrice] = useState(12);
+  const [error, setError] = useState("");
+
+  const add = async () => {
+    setError("");
+    if (!movieId || !roomId || !startAt) return setError("Please choose a movie, a room and a time.");
+    const ok = await act(() => call("/admin/shows", "POST", { movieId, roomId, startAt, basePrice: price }), setError);
+    if (ok) setStartAt("");
+  };
+  const changePrice = (s) => {
+    const p = prompt("New ticket price (€)", s.base_price);
+    if (p !== null) act(() => call(`/admin/shows/${s.id}`, "PUT", { basePrice: Number(p) }));
+  };
+  const remove = (s) => {
+    if (confirm("Delete this showtime?")) act(() => call(`/admin/shows/${s.id}`, "DELETE"));
+  };
+
+  return (
+    <div className="ap-stack">
+      <h2 className="ap-title">Showtimes</h2>
+      <Card>
+        <div className="ap-grid ap-grid-2">
+          <Field label="Movie">
+            <select className="ap-input" value={movieId} onChange={(e) => setMovieId(e.target.value)}>
+              <option value="">Choose a movie…</option>
+              {movies.map((m) => <option key={m.id} value={m.id}>{m.title}</option>)}
+            </select>
+          </Field>
+          <Field label="Room">
+            <select className="ap-input" value={roomId} onChange={(e) => setRoomId(e.target.value)}>
+              <option value="">Choose a room…</option>
+              {rooms.map((r) => <option key={r.id} value={r.id}>{r.theater} – {r.name}</option>)}
+            </select>
+          </Field>
+          <Field label="Date and time">
+            <input type="datetime-local" className="ap-input" value={startAt} onChange={(e) => setStartAt(e.target.value)} />
+          </Field>
+          <Field label="Ticket price (€)">
+            <input type="number" min="0" step="0.5" className="ap-input" value={price} onChange={(e) => setPrice(e.target.value)} />
+          </Field>
+        </div>
+        {error && <p className="ap-error">{error}</p>}
+        <div className="ap-mt"><Btn onClick={add}>+ Add showtime</Btn></div>
+      </Card>
+
+      <Card>
+        {shows.length === 0 && <Empty text="No showtimes yet. Add your first one above." />}
+        {shows.map((s) => (
+          <div key={s.id} className="ap-row">
+            <span><b>{s.movie}</b> – {s.theater}, {s.room} – {fmt(s.start_at)} – {money(s.base_price)}</span>
+            <span className="ap-wrap" style={{ margin: 0 }}>
+              <Btn kind="secondary" onClick={() => changePrice(s)}>Change price</Btn>
+              <Btn kind="danger" onClick={() => remove(s)}>Delete</Btn>
+            </span>
+          </div>
+        ))}
+      </Card>
+    </div>
+  );
+}
+
+// ---------- Reservations ----------
+function Bookings({ shows, bookings }) {
+  const [showId, setShowId] = useState("all");
+  const list = showId === "all" ? bookings : bookings.filter((b) => String(b.show_id) === showId);
+
+  return (
+    <div className="ap-stack">
+      <h2 className="ap-title">Reservations</h2>
+      <Card>
+        <Field label="Show reservations for">
+          <select className="ap-input" value={showId} onChange={(e) => setShowId(e.target.value)}>
+            <option value="all">All showtimes</option>
+            {shows.map((s) => <option key={s.id} value={s.id}>{s.movie} – {fmt(s.start_at)} – {s.room}</option>)}
+          </select>
+        </Field>
+      </Card>
+      <Card>
+        {list.length === 0 && <Empty text="No reservations yet." />}
+        {list.map((b) => (
+          <div key={b.id} className="ap-row">
+            <div>
+              <p><b>#{b.id} {b.customer}</b> – {b.movie} – {fmt(b.start_at)}</p>
+              <p className="ap-muted">
+                Seats (row-seat): {b.seats || "–"} – Total: {money(b.total_price)} – Booking: {b.status} – Payment: {b.payment_status || "not paid"}
+              </p>
+            </div>
+          </div>
+        ))}
+      </Card>
+    </div>
+  );
+}

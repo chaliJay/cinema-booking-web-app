@@ -38,11 +38,12 @@ export default function Login() {
       localStorage.setItem("rioToken", data.token);
       localStorage.setItem("rioUser", JSON.stringify(data.user));
 
-      // Update Header
       window.dispatchEvent(new Event("authChanged"));
 
       // Redirect according to user role
-      if (data.user?.role === "cashier") {
+      if (data.user?.role === "admin") {
+        navigate("/adminpanel");   // owner goes to the admin panel
+      } else if (data.user?.role === "cashier") {
         navigate("/cashier");
       } else {
         navigate("/movies");
