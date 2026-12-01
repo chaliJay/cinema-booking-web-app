@@ -309,4 +309,23 @@ SELECT
     SUM(amount) AS total_amount
 FROM payments
 GROUP BY payment_method, status
-ORDER BY payment_method, status;                   
+ORDER BY payment_method, status;            
+
+-- 11. Admin cashire user roles
+
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+INSERT INTO users (name, email, password_hash, role)
+VALUES (
+  'Owner',
+  'admin@riocinema.fi',
+  crypt('12345678', gen_salt('bf', 12)),
+  'admin'
+);
+
+INSERT INTO users (name, email, password_hash, role)
+VALUES (
+  'cashier',
+  'cashier@riocinema.fi',
+  crypt('12345678', gen_salt('bf', 12)),
+  'cashier'
+);
