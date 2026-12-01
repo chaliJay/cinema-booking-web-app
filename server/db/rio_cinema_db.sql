@@ -201,3 +201,112 @@ WHERE m.title IN ('Angry Bird', 'Dooms Days', 'Gollum')
   AND NOT EXISTS (SELECT 1 FROM shows s
                   WHERE s.room_id = r.id AND s.movie_id = m.id
                     AND s.start_at = current_date + d * interval '1 day' + x.t::time);
+
+--------------------
+//CashierDashboard query 
+--------------------
+-- 1. Add created_at to bookings
+ALTER TABLE bookings
+ADD COLUMN IF NOT EXISTS created_at
+TIMESTAMP WITHOUT TIME ZONE DEFAULT NOW();
+
+
+-- 2. Add payment_method to payments
+ALTER TABLE payments
+ADD COLUMN IF NOT EXISTS payment_method VARCHAR(20);
+
+
+-- 3. Prevent duplicate payment provider references
+CREATE UNIQUE INDEX IF NOT EXISTS payments_provider_ref_unique
+ON payments (provider_ref);
+
+
+-- 4. Check all database tables and columns
+SELECT
+    table_name,
+    column_name,
+    data_type
+FROM information_schema.columns
+WHERE table_schema = 'public'
+AND table_name IN (
+    'users',
+    'movies',
+    'rooms',
+    'seats',
+    'shows',
+    'bookings',
+    'tickets',
+    'payments'
+)
+ORDER BY table_name, ordinal_position;
+
+
+-- 5. Check bookings
+SELECT *
+FROM bookings
+ORDER BY id DESC
+LIMIT 10;
+
+
+-- 6. Check tickets and selected seats
+SELECT
+    t.id AS ticket_id,
+    t.booking_id,
+    t.show_id,
+    s.row_label,
+    s.seat_label,
+    t.ticket_type,
+    t.price
+FROM tickets t
+JOIN seats s ON s.id = t.seat_id
+ORDER BY t.id DESC
+LIMIT 10;
+
+
+-- 7. Check payments
+SELECT *
+FROM payments
+ORDER BY id DESC
+LIMIT 10;
+
+
+-- 8. Check complete booking information
+SELECT
+    b.id AS booking_id,
+    b.guest_email,
+    b.status AS booking_status,
+    b.total_price,
+    m.title AS movie,
+    sh.start_at AS showtime,
+    s.row_label || s.seat_label AS seat,
+    p.amount AS payment_amount,
+    p.status AS payment_status,
+    p.payment_method
+FROM bookings b
+LEFT JOIN shows sh ON sh.id = b.show_id
+LEFT JOIN movies m ON m.id = sh.movie_id
+LEFT JOIN tickets t ON t.booking_id = b.id
+LEFT JOIN seats s ON s.id = t.seat_id
+LEFT JOIN payments p ON p.booking_id = b.id
+ORDER BY b.id DESC;
+
+
+-- 9. Check users and roles
+SELECT
+    id,
+    name,
+    email,
+    role
+FROM users
+ORDER BY id;
+
+
+-- 10. Check payment methods and totals
+SELECT
+    payment_method,
+    status,
+    COUNT(*) AS number_of_payments,
+    SUM(amount) AS total_amount
+FROM payments
+GROUP BY payment_method, status
+ORDER BY payment_method, status;                   

@@ -34,12 +34,19 @@ export default function Login() {
         throw new Error(data.error || "Login failed.");
       }
 
+      // Save login information
       localStorage.setItem("rioToken", data.token);
       localStorage.setItem("rioUser", JSON.stringify(data.user));
 
+      // Update Header
       window.dispatchEvent(new Event("authChanged"));
 
-      navigate("/movies");
+      // Redirect according to user role
+      if (data.user?.role === "cashier") {
+        navigate("/cashier");
+      } else {
+        navigate("/movies");
+      }
 
     } catch (error) {
       setMessage(error.message);

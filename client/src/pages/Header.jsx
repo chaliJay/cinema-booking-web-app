@@ -10,7 +10,7 @@ export default function Header({
 
   const [user, setUser] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem("rioUser"));
+      return JSON.parse(localStorage.getItem("rioUser")) || null;
     } catch {
       return null;
     }
@@ -19,7 +19,7 @@ export default function Header({
   useEffect(() => {
     function updateUser() {
       try {
-        setUser(JSON.parse(localStorage.getItem("rioUser")));
+        setUser(JSON.parse(localStorage.getItem("rioUser")) || null);
       } catch {
         setUser(null);
       }
@@ -57,7 +57,11 @@ export default function Header({
           <>
             <span>Hi, {user.name}</span>
 
-            <Link to="/account">My Account</Link>
+            {user.role === "cashier" ? (
+              <Link to="/cashier">Cashier Dashboard</Link>
+            ) : (
+              <Link to="/account">My Account</Link>
+            )}
 
             <button onClick={handleLogout}>
               Logout

@@ -10,6 +10,7 @@ import Account from "./pages/Account.jsx";
 import Login from "./pages/Login.jsx";
 import Signup from "./pages/Signup.jsx";
 import ShowSelect from "./pages/ShowSelect.jsx";
+import Cashier from "./pages/Cashier.jsx";
 
 export default function App() {
   return (
@@ -25,6 +26,8 @@ export default function App() {
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<Signup />} />
       <Route path="/showtimes" element={<ShowSelect />} />
+      {/* Cashier */}
+      <Route path="/cashier" element={<Cashier />} />
     </Routes>
   );
 }

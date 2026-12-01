@@ -117,28 +117,46 @@ export default function SeatReservation() {
     return data;
   };
 
-  const handlePayNow = async () => {
-    setPaying(true);
-    setMessage("");
-    try {
-      await saveBooking(); // 1. save to the database
+  
+const handlePayNow = async () => {
+  setPaying(true);
+  setMessage("");
 
-      const response = await fetch(`${API_URL}/api/create-checkout-session`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ movieId: movie?.id, quantity: selected.length }),
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Payment session failed.");
-      if (!data.url) throw new Error("Stripe did not return a checkout URL.");
+  try {
+    // 1. Save booking and tickets in PostgreSQL
+    const bookingData = await saveBooking();
 
-      window.location.href = data.url; // 2. go to Stripe
-    } catch (error) {
-      setMessage(error.message || "Unable to connect to the server.");
-      setPaying(false);
-      loadBooked().catch(console.error); // refresh in case a seat was taken
+    // 2. Create Stripe session linked to this booking
+    const response = await fetch(`${API_URL}/api/create-checkout-session`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        movieId: movie?.id,
+        quantity: selected.length,
+        bookingId: bookingData.bookingId
+      }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Payment session failed.");
     }
-  };
+
+    if (!data.url) {
+      throw new Error("Stripe did not return a checkout URL.");
+    }
+
+    // 3. Redirect to Stripe
+    window.location.href = data.url;
+
+  } catch (error) {
+    setMessage(error.message || "Unable to connect to the server.");
+    setPaying(false);
+    loadBooked().catch(console.error);
+  }
+};
+
 
   return (
     <>
