@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import Header from "./Header.jsx";
-import "../css/ShowSelect.css";
+import "../css/showSelect.css";
 import API_URL from "../config.js";
 import { useTranslation } from "react-i18next";
 

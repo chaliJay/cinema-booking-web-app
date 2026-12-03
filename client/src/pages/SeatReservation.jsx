@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import "../css/SeatReservation.css";
+import "../css/seatReservation.css";
 import "../css/booking.css";
 import Header from "./Header.jsx";
 import API_URL from "../config.js";

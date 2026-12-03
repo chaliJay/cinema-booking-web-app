@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import "../css/LanguageSwitcher.css";
+import "../css/languageSwitcher.css";
 
 
 export default function LanguageSwitcher() {

@@ -122,6 +122,7 @@
   margin: auto;
 }
 
+
 /* stack under the seats on small screens */
 @media (max-width: 800px) {
   .seat-layout {

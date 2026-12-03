@@ -38,7 +38,6 @@
   pointer-events: none;
 }
 
-/* Finnish active: knob on the left. English active: knob slides right */
 .lang-switch.is-en .lang-switch__knob {
   transform: translateX(100%);
 }
