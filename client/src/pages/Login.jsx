@@ -4,9 +4,11 @@ import { Link, useNavigate } from "react-router-dom";
 import Header from "./Header.jsx";
 import "./auth.css";
 import API_URL from "../config.js";
+import { useTranslation } from "react-i18next";
 
 export default function Login() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

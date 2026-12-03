@@ -4,11 +4,13 @@ import Header from "./Header.jsx";
 import "./booking.css";
 import { useNavigate } from "react-router-dom";
 import API_URL from "../config.js";
+import { useTranslation } from "react-i18next";
 
 const ticketPrice = 12;
 
 export default function Movies() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   // Movies and filters
   const [movies, setMovies] = useState([]);
   const [searchValue, setSearchValue] = useState("");

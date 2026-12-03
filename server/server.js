@@ -13,7 +13,9 @@ const PORT = process.env.PORT || 5000;
 
 const API_URL =
     "https://cinema-booking-web-app-server-rio-cinema-web-app.2.rahtiapp.fi";
-// For local development, the movie API can instead use your local backend.
+    
+// For local development.
+//const API_URL = "http://localhost:5000";
 
 // =====================================
 // STRIPE SETUP

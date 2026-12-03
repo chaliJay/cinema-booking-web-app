@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import "./cashier.css";
 import API_URL from "../config.js";
+import { useTranslation } from "react-i18next";
 
 const formatMoney = (amount) =>
   new Intl.NumberFormat("fi-FI", {
@@ -21,6 +22,7 @@ const formatDate = (date) => {
 };
 
 export default function Cashier() {
+   const { t } = useTranslation();
   const [stats, setStats] = useState({
     today_revenue: 0,
     tickets_sold: 0,

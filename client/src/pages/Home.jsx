@@ -4,10 +4,11 @@ import Header from "./Header.jsx";
 import { useNavigate } from "react-router-dom";
 import "./home.css";
 import API_URL from "../config.js";
+import { useTranslation } from "react-i18next";
 
 export default function Home() {
   const navigate = useNavigate();
-
+  const { t } = useTranslation();
   const [movies, setMovies] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -74,17 +75,18 @@ export default function Home() {
           <div className="hero-content">
 
             <span className="hero-tag">
-              WELCOME TO RIO CINEMA
+              {t("movie.welcome")}
             </span>
 
             <h1>
-              Experience Movies
+             {t("movie.welccome_note")}
               <br />
-              <span>Like Never Before.</span>
+              
+              <span>{t("movie.like_never_before.")}</span>
             </h1>
 
             <p>
-              Discover the extraordinary cinema experience.
+              {t("movie.discover_the_extraordinary_cinema_experience.")}
             </p>
 
             <div className="hero-buttons">
@@ -93,7 +95,7 @@ export default function Home() {
                 className="primary-btn"
                 onClick={() => navigate("/movies")}
               >
-                Explore Movies <span>→</span>
+                {t("movie.explore_movies")} <span>→</span>
               </button>
 
             </div>
@@ -103,18 +105,18 @@ export default function Home() {
             <div className="hero-stats">
 
               <div>
-                <h3>BIG</h3>
-                <span>Screen Experience</span>
+                <h3>{t("movie.big")}</h3>
+                <span>{t("movie.screen_experience")}</span>
               </div>
 
               <div>
-                <h3>BEST</h3>
-                <span>Movie Experience</span>
+                <h3>{t("movie.best")}</h3>
+                <span>{t("movie.movie_experience")}</span>
               </div>
 
               <div>
-                <h3>YOU</h3>
-                <span>Choose Your Show</span>
+                <h3>{t("movie.you")}</h3>
+                <span>{t("movie.choose_your_show")}</span>
               </div>
 
             </div>
@@ -135,15 +137,15 @@ export default function Home() {
             <div>
 
               <span className="section-tag">
-                NOW SHOWING
+                {t("movie.now_showing")}
               </span>
 
               <h2 style={{ color: "white" }}>
-                Discover Our Movies
+                {t("movie.discover_our_movies")}
               </h2>
 
               <p>
-                Find your next favourite movie and book your experience.
+                  {t("movie.find_your_favourite_movie_and_book_your_experience")}
               </p>
 
             </div>
@@ -152,7 +154,7 @@ export default function Home() {
               className="view-all-btn"
               onClick={() => navigate("/movies")}
             >
-              Explore All Movies →
+              {t("movie.explore_all_movies")} →
             </button>
 
           </div>
@@ -191,7 +193,7 @@ export default function Home() {
                   <div className="movie-info">
 
                     <span className="movie-label">
-                      FEATURED MOVIE
+                      {t("movie.featured_movie")}
                     </span>
 
                     <h3 style={{ color: "white" }}>{movie.title}</h3>
@@ -227,7 +229,7 @@ export default function Home() {
                         })
                       }
                     >
-                      Book Tickets <span>→</span>
+                      {t("movie.bookTickets")}<span>→</span>
                     </button>
 
                   </div>
@@ -259,18 +261,17 @@ export default function Home() {
           <div className="experience-content">
 
             <span className="section-tag">
-              THE RIO EXPERIENCE
+              {t("movie.rio_experinece")}
             </span>
 
             <h2>
-              More Than Just
+              {t("movie.more_than_just")}
               <br />
-              <span>A Movie.</span>
+              <span>{t("movie.movie")}</span>
             </h2>
 
             <p>
-              Great movies deserve a great experience.
-              Join us at Rio Cinema and make every movie night memorable.
+              {t("movie.great_movies")}
             </p>
 
             <button
@@ -288,7 +289,7 @@ export default function Home() {
             {!isAuthenticated && (
 
               <p className="login-message">
-                Please log in or create an account to book your tickets and get great deals.
+                {t("movie.please_login")}     
               </p>
 
             )}
@@ -307,17 +308,17 @@ export default function Home() {
       <footer className="home-footer">
 
         <h2>
-          RIO <span>CINEMA</span>
+          {t("movie.rio")} <span>{t("movie.cinema")}</span>
         </h2>
 
         <p>
-          Making every movie moment unforgettable.
+          {t("movie.making_eveery_movie_moment_unforgettable")}
         </p>
 
         <div className="footer-line"></div>
 
         <p className="copyright">
-          © 2026 Rio Cinema. All rights reserved.
+          © {t("movie.2026_rio_cinema")}
         </p>
 
       </footer>

@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import Header from "./Header.jsx";
 import "./auth.css";
 import API_URL from "../config.js";
+import { useTranslation } from "react-i18next";
 
 export default function Signup() {
   const navigate = useNavigate();
@@ -14,6 +15,7 @@ export default function Signup() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
+   const { t } = useTranslation();
 
   async function handleSignup(e) {
     e.preventDefault();

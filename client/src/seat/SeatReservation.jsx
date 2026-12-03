@@ -4,6 +4,7 @@ import "./SeatReservation.css";
 import "../pages/booking.css";
 import Header from "../pages/Header.jsx";
 import API_URL from "../config.js";
+import { useTranslation } from "react-i18next";
 
 const ROWS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"];
 const SEATS_PER_ROW = 10;
@@ -27,6 +28,7 @@ function buildSeats() {
 const ALL_SEATS = buildSeats();
 
 export default function SeatReservation() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { state } = useLocation();
   const { movie, theater, show } = state || {};

@@ -1,12 +1,16 @@
 
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import LanguageSwitcher from "./LanguageSwitcher";
 
 export default function Header({
+  
   aboutHref = "#",
   contactHref = "#"
 }) {
   const navigate = useNavigate();
+   const { t } = useTranslation();
 
   const [user, setUser] = useState(() => {
     try {
@@ -47,30 +51,31 @@ export default function Header({
       <h2>Rio Cinema</h2>
 
       <nav>
-        <Link to="/">Home</Link>
-        <Link to="/movies">Movies</Link>
+        <Link to="/">{t("nav.home")}</Link>
+        <Link to="/movies">{t("nav.movies")}</Link>
 
-        <a href={aboutHref}>About</a>
-        <a href={contactHref}>Contact</a>
+        <a href={aboutHref}>{t("nav.about")}</a>
+        <a href={contactHref}>{t("nav.contact")}</a>
 
         {user ? (
           <>
             <span>Hi, {user.name}</span>
 
             {user.role === "cashier" ? (
-              <Link to="/cashier">Cashier Dashboard</Link>
+              <Link to="/cashier">{t("nav.cashier_dashbord")}</Link>
             ) : (
-              <Link to="/account">My Account</Link>
+              <Link to="/account">{t("nav.my_account")}</Link>
             )}
 
             <button onClick={handleLogout}>
-              Logout
+              {t("nav.logout")}
             </button>
           </>
         ) : (
-          <>
-            <Link to="/login">Login</Link>
-            <Link to="/signup">Sign Up</Link>
+              <>
+            <Link to="/login">{t("nav.login")}</Link>
+            <Link to="/signup">{t("nav.sign_up")}</Link>
+            <LanguageSwitcher />
           </>
         )}
       </nav>

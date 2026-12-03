@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import API_URL from "../config.js";
+import { useTranslation } from "react-i18next";
 
 
 export default function Success() {
   const [status, setStatus] = useState("Verifying your payment...");
   const [details, setDetails] = useState(null);
+   const { t } = useTranslation();
 
   useEffect(() => {
     async function verifyPayment() {

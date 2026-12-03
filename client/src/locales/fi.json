@@ -1,0 +1,42 @@
+{
+  "nav": {
+    "home": "Kotiin",
+    "movies": "Elokuvat",
+    "about": "Noin",
+    "contact": "Yhteystiedot",
+    "login": "Kirjaudu sisään",
+    "sign_up": "Rekisteröidy",
+    "logout": "Kirjaudu ulos",
+    "my_account": "Oma tili",
+    "cashier_dashbord": "Kassan hallintanäkymä"
+  },
+  "movie": {
+    "welcome":"TERVETTULOVA RIO ELOKUVASSA",
+    "welccome_note":"Koe elokuvias",
+    "like_never_before.":"Kuten ei koskaan aiemmin.",
+    "discover_the_extraordinary_cinema_experience.":"Koe ainutlaatuinen elokuvakokemus.",
+    "explore_movies":"Tutustu elokuviin",
+    "big":"ISO",
+    "screen_experience":"Ruutukokemus",
+    "best":"PARAS",
+    "movie_experience":"Elokuvakokemus",
+    "you":"SINÄ",
+    "choose_your_show":"Valistse sinun esityksesi",
+    "now_showing":"Nyt esillä",
+    "discover_our_movies":"Tutustu elokuviimme",
+    "find_your_favourite_movie_and_book_your_experience":"Löydä seuraava suosikkielokuvasi ja varaa elämyksesi.",
+    "explore_all_movies":"Tutustu kaikkiin elokuviin",
+    "featured_movie":"ESITTELYSSÄ OLEVA ELOKUVA",
+    "bookTickets": "Varaa liput",
+    "rio_experinece": "RIO-KOKEMUS",
+    "more_than_just": "Enemmän kuin pelkkää",
+    "movie": "Elokuva.",
+    "great_movies": "Loistavat elokuvat ansaitsevat loistavan kokemuksen. Tule Rio Cinemaan ja tee jokaisesta elokuvaillasta ikimuistoinen.",
+    "login_sign_up": "Kirjaudu sisään / Rekisteröidy",
+    "rio": "RIO",
+    "cinema": "ELOKUVA",
+    "making_eveery_movie_moment_unforgettable": "Tekee jokaisesta elokuvahetkestä unohtumattoman.",
+    "please_login": "Kirjaudu sisään tai luo tili varataksesi liput ja hyödyntääksesi loistavia tarjouksia.",
+    "2026_rio_cinema": "2026 Rio Cinema. Kaikki oikeudet pidätetään."
+  }
+}

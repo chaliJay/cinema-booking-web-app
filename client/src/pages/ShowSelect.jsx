@@ -3,11 +3,13 @@ import { useLocation, useNavigate } from "react-router-dom";
 import Header from "./Header.jsx";
 import "./ShowSelect.css";
 import API_URL from "../config.js";
+import { useTranslation } from "react-i18next";
 
 export default function ShowSelect() {
   const navigate = useNavigate();
   const { state } = useLocation();
   const movie = state?.movie;
+   const { t } = useTranslation();
 
   const [theaters, setTheaters] = useState([]);
   const [loading, setLoading] = useState(true);

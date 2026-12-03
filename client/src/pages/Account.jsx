@@ -3,12 +3,14 @@ import { useNavigate } from "react-router-dom";
 import Header from "./Header.jsx";
 import "./account.css";
 import API_URL from "../config.js";
+import { useTranslation } from "react-i18next";
 
 export default function Account() {
   const navigate = useNavigate();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
+  const { t } = useTranslation()
 
   useEffect(() => {
     const token = localStorage.getItem("rioToken");

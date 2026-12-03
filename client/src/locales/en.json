@@ -1,0 +1,42 @@
+{
+  "nav": {
+    "home": "Home",
+    "movies": "Elokuvat",
+    "about": "About",
+    "contact": "Contact",
+    "login": "Kirjaudu sisään",
+    "sign_up": "Sign Up",
+    "logout": "Logout",
+    "my_account": "My Account",
+    "cashier_dashbord": "Cashier Dashboard"
+  },
+  "movie": {
+    "welcome":"WELCOME TO RIO CINEMA",
+    "welccome_note":"Experience Movies",
+    "like_never_before.":"Like Never Before.",
+    "discover_the_extraordinary_cinema_experience.":"Discover the extraordinary cinema experience.",
+    "explore_movies":"Explore Movies",
+    "big":"BIG",
+     "screen_experience":"Screen Experience",
+    "best":"BEST",
+    "movie_experience":"Movie Experience",
+    "you":"YOU",
+    "choose_your_show":"Choose Your Show",
+    "now_showing":"NOW SHOWING",
+    "discover_our_movies":"Discover Our Movies",
+    "find_your_favourite_movie_and_book_your_experience":"Find your next favourite movie and book your experience.",
+    "explore_all_movies":"Explore All Movies",
+    "featured_movie":"FEATURED MOVIE",
+    "bookTickets": "Buy tickets",
+    "rio_experinece": "THE RIO EXPERIENCE",
+    "more_than_just": "More Than Just",
+    "movie": "A Movie.",
+    "great_movies": "Great movies deserve a great experience. Join us at Rio Cinema and make every movie night memorable.",
+    "login_sign_up": "Login / Sign Up",
+    "rio": "RIO",
+    "cinema": "CINEMA",
+    "making_eveery_movie_moment_unforgettable": "Making every movie moment unforgettable.",
+    "please_login": "Please log in or create an account to book your tickets and get great deals.",
+    "2026_rio_cinema": "2026 Rio Cinema. All rights reserved"
+  }
+}
