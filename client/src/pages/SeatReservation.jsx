@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import "./SeatReservation.css";
-import "../pages/booking.css";
-import Header from "../pages/Header.jsx";
+import "../css/SeatReservation.css";
+import "../css/booking.css";
+import Header from "./Header.jsx";
 import API_URL from "../config.js";
 import { useTranslation } from "react-i18next";
 

@@ -3,7 +3,7 @@ import { Routes, Route } from "react-router-dom";
 
 import Home from "./pages/Home.jsx";
 import Movies from "./pages/Movies.jsx";
-import SeatReservation from "./seat/SeatReservation.jsx";
+import SeatReservation from "./pages/SeatReservation.jsx";
 import Success from "./pages/Success.jsx";
 import Cancel from "./pages/Cancel.jsx";
 import Account from "./pages/Account.jsx";

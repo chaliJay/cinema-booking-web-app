@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Header from "./Header.jsx";
-import "./account.css";
+import "../css/account.css";
 import API_URL from "../config.js";
 import { useTranslation } from "react-i18next";
 

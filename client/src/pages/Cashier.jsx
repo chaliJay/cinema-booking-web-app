@@ -1,7 +1,7 @@
 
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import "./cashier.css";
+import "../css/cashier.css";
 import API_URL from "../config.js";
 import { useTranslation } from "react-i18next";
 

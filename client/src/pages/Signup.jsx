@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Header from "./Header.jsx";
-import "./auth.css";
+import "../css/auth.css";
 import API_URL from "../config.js";
 import { useTranslation } from "react-i18next";
 
