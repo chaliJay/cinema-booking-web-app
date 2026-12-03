@@ -1,22 +1,39 @@
 
+/* =========================================
+   RIO CINEMA - PREMIUM CASHIER DASHBOARD
+========================================= */
+
 * {
   box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 .cashier-page {
   min-height: 100vh;
   display: flex;
-  background: #090909;
+  background:
+    radial-gradient(ellipse at 75% 0%, rgba(232, 189, 112, 0.07), transparent 35%),
+    #090a0c;
   color: #f5f5f5;
   font-family: Arial, sans-serif;
 }
 
+/* =========================================
+   SIDEBAR
+========================================= */
+
 .cashier-sidebar {
-  width: 240px;
+  width: 250px;
   min-height: 100vh;
-  padding: 30px 20px;
-  background: #111;
-  border-right: 1px solid #49391e;
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  padding: 35px 22px;
+  background: #101113;
+  border-right: 1px solid rgba(232, 189, 112, 0.15);
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
@@ -25,239 +42,339 @@
 .cashier-brand {
   display: block;
   color: #e8bd70;
-  font-size: 23px;
-  font-weight: bold;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: 2px;
   text-decoration: none;
-  margin-bottom: 45px;
+  margin-bottom: 65px;
 }
 
 .cashier-brand span {
-  color: white;
+  color: #fff;
+  font-weight: 400;
 }
 
 .cashier-sidebar nav {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .cashier-sidebar nav a {
-  color: #bbb;
+  position: relative;
+  color: #929292;
   text-decoration: none;
-  padding: 13px;
-  border-radius: 6px;
-  transition: 0.2s;
+  padding: 15px 16px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.25s ease;
 }
 
 .cashier-sidebar nav a:hover {
-  background: #282116;
+  background: rgba(232, 189, 112, 0.10);
   color: #e8bd70;
+  transform: translateX(4px);
+}
+
+.cashier-sidebar nav a[href="#dashboard"] {
+  background: rgba(232, 189, 112, 0.12);
+  color: #e8bd70;
+  border: 1px solid rgba(232, 189, 112, 0.12);
 }
 
 .cashier-sidebar button {
   margin-top: auto;
-  padding: 13px;
-  background: transparent;
-  color: #e8bd70;
-  border: 1px solid #e8bd70;
-  border-radius: 6px;
+  padding: 14px;
+  background: rgba(255, 80, 80, 0.06);
+  color: #ff8585;
+  border: 1px solid rgba(255, 100, 100, 0.25);
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: bold;
   cursor: pointer;
+  transition: 0.25s;
 }
+
+.cashier-sidebar button:hover {
+  background: rgba(255, 80, 80, 0.15);
+  border-color: #ff8585;
+}
+
+/* =========================================
+   MAIN CONTENT
+========================================= */
 
 .cashier-main {
   flex: 1;
-  padding: 40px;
+  padding: 42px 45px;
   min-width: 0;
+  max-width: 1700px;
+  margin: 0 auto;
 }
 
 .cashier-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 35px;
+  margin-bottom: 38px;
 }
 
 .cashier-header p {
   color: #e8bd70;
-  letter-spacing: 3px;
+  letter-spacing: 4px;
   font-size: 11px;
+  font-weight: bold;
+  margin-bottom: 12px;
 }
 
 .cashier-header h1 {
-  font-size: 32px;
-  margin: 8px 0;
+  font-size: clamp(26px, 3vw, 36px);
+  font-weight: 700;
+  letter-spacing: -1px;
+  margin: 0;
 }
 
 .cashier-header > span {
-  border: 1px solid #e8bd70;
+  border: 1px solid rgba(232, 189, 112, 0.4);
+  background: rgba(232, 189, 112, 0.08);
   color: #e8bd70;
-  padding: 10px 16px;
-  border-radius: 20px;
+  padding: 11px 20px;
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: bold;
 }
+
+/* =========================================
+   STATISTICS CARDS
+========================================= */
 
 .cashier-stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 18px;
+  gap: 20px;
   margin-bottom: 35px;
 }
 
-.cashier-stat-card,
-.cashier-section {
-  background: #151515;
-  border: 1px solid #30291e;
-  border-radius: 10px;
-  padding: 24px;
+.cashier-stat-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(145deg, #191a1d, #111214);
+  border: 1px solid #292a2c;
+  border-radius: 14px;
+  padding: 27px 24px;
+  min-width: 0;
+  transition: all 0.3s ease;
+}
+
+.cashier-stat-card::after {
+  content: "";
+  position: absolute;
+  width: 110px;
+  height: 110px;
+  right: -40px;
+  top: -40px;
+  border-radius: 50%;
+  background: rgba(232, 189, 112, 0.06);
+  transition: 0.3s;
+}
+
+.cashier-stat-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(232, 189, 112, 0.45);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+}
+
+.cashier-stat-card:hover::after {
+  transform: scale(1.4);
 }
 
 .cashier-stat-card p {
-  color: #aaa;
-  font-size: 14px;
+  color: #a5a5a5;
+  font-size: 13px;
+  font-weight: 500;
+  margin: 0 0 18px;
 }
 
 .cashier-stat-card h2 {
+  position: relative;
+  z-index: 1;
   color: #e8bd70;
-  font-size: 28px;
+  font-size: clamp(23px, 2vw, 30px);
+  margin: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
 }
+
+/* =========================================
+   CONTENT SECTIONS
+========================================= */
 
 .cashier-section {
-  margin-bottom: 25px;
+  background: linear-gradient(145deg, #151618, #101113);
+  border: 1px solid #292a2c;
+  border-radius: 14px;
+  padding: 30px;
+  margin-bottom: 28px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
 }
 
-.cashier-section h2 {
+.cashier-section > h2 {
   color: #e8bd70;
+  font-size: 22px;
+  margin: 0 0 10px;
+  font-weight: 700;
 }
 
-.cashier-section p {
-  color: #aaa;
+.cashier-section > p {
+  color: #999;
+  font-size: 13px;
+  line-height: 1.7;
+  margin-top: 0;
 }
 
-.cashier-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 15px;
-  margin-top: 25px;
-}
-
-.cashier-actions button,
-.booking-search-form button {
-  background: #e8bd70;
-  color: #111;
-  border: none;
-  padding: 14px 20px;
-  border-radius: 6px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.cashier-actions button:hover,
-.booking-search-form button:hover {
-  background: #f4d49b;
-}
-
-/* SELL TICKETS */
+/* =========================================
+   FORMS
+========================================= */
 
 .sell-ticket-form {
   display: grid;
-  gap: 20px;
-  margin-top: 25px;
+  gap: 22px;
+  margin-top: 30px;
 }
 
 .sell-ticket-form label {
   display: grid;
-  gap: 9px;
-  color: #e8bd70;
+  gap: 11px;
+  color: #d7b777;
+  font-size: 13px;
   font-weight: bold;
 }
 
 .sell-ticket-form input,
 .sell-ticket-form select {
   width: 100%;
-  padding: 14px;
-  background: #171717;
-  border: 1px solid #555;
-  border-radius: 6px;
-  color: white;
-  font-size: 15px;
+  min-height: 49px;
+  padding: 13px 15px;
+  background: #0c0d0f;
+  border: 1px solid #353638;
+  border-radius: 8px;
+  color: #f5f5f5;
+  font-size: 14px;
+  transition: 0.2s;
+}
+
+.sell-ticket-form select {
+  cursor: pointer;
+}
+
+.sell-ticket-form input::placeholder {
+  color: #686868;
 }
 
 .sell-ticket-form input:focus,
 .sell-ticket-form select:focus {
   outline: none;
   border-color: #e8bd70;
+  box-shadow: 0 0 0 3px rgba(232, 189, 112, 0.08);
 }
+
+.sell-ticket-form select:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   SEAT SELECTION
+========================================= */
 
 .seat-picker-heading {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 15px;
+  padding-top: 15px;
+  border-top: 1px solid #303030;
 }
 
 .seat-picker-heading h3 {
   color: #e8bd70;
+  font-size: 19px;
+  margin: 0;
 }
 
 .seat-picker-heading span {
-  color: #aaa;
+  background: rgba(232, 189, 112, 0.1);
+  border: 1px solid rgba(232, 189, 112, 0.2);
+  color: #e8bd70;
+  padding: 8px 14px;
+  border-radius: 20px;
+  font-size: 12px;
 }
 
 .cinema-screen {
-  max-width: 420px;
-  width: 80%;
-  margin: 10px auto 25px;
-  padding: 10px;
+  max-width: 480px;
+  width: 85%;
+  margin: 20px auto 35px;
+  padding: 13px;
   text-align: center;
   color: #17120a;
-  background: #e8bd70;
+  background: linear-gradient(90deg, #c99b4d, #f3d49a, #c99b4d);
   border-radius: 50% 50% 8px 8px / 100% 100% 8px 8px;
-  font-size: 12px;
-  font-weight: bold;
-  letter-spacing: 4px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 5px;
+  box-shadow: 0 8px 30px rgba(232, 189, 112, 0.12);
 }
 
 .cashier-seat-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
-  gap: 9px;
+  grid-template-columns: repeat(auto-fill, minmax(43px, 1fr));
+  gap: 10px;
   max-width: 750px;
   margin: auto;
 }
 
 .cashier-seat {
-  min-height: 38px;
-  border: 1px solid #777;
-  border-radius: 6px;
-  background: #222;
-  color: #eee;
+  min-height: 40px;
+  border: 1px solid #494949;
+  border-radius: 7px;
+  background: #222426;
+  color: #ddd;
   cursor: pointer;
   font-size: 11px;
+  font-weight: bold;
+  transition: all 0.2s ease;
 }
 
 .cashier-seat:hover:not(:disabled) {
   border-color: #e8bd70;
+  color: #e8bd70;
+  transform: scale(1.07);
 }
 
 .cashier-seat.seat-selected {
   background: #e8bd70;
   color: #111;
   border-color: #e8bd70;
+  box-shadow: 0 3px 12px rgba(232, 189, 112, 0.2);
 }
 
 .cashier-seat.seat-booked,
 .cashier-seat.seat-restricted {
-  background: #444;
-  color: #999;
-  border-color: #444;
+  background: #393939;
+  color: #777;
+  border-color: #393939;
   cursor: not-allowed;
+  opacity: 0.7;
 }
 
 .seat-legend {
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 20px;
-  margin-top: 20px;
+  gap: 22px;
+  margin-top: 27px;
   color: #aaa;
   font-size: 12px;
 }
@@ -265,18 +382,18 @@
 .seat-legend span {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
 }
 
 .seat-legend i {
   display: inline-block;
-  width: 12px;
-  height: 12px;
-  border-radius: 3px;
+  width: 13px;
+  height: 13px;
+  border-radius: 4px;
 }
 
 .legend-available {
-  background: #222;
+  background: #222426;
   border: 1px solid #777;
 }
 
@@ -288,106 +405,143 @@
   background: #555;
 }
 
+/* =========================================
+   SALE SUMMARY
+========================================= */
+
 .sale-summary {
-  background: #101010;
-  border: 1px solid #383838;
-  border-radius: 8px;
-  padding: 18px;
+  background: #0c0d0f;
+  border: 1px solid #303133;
+  border-radius: 10px;
+  padding: 23px;
   display: grid;
-  gap: 14px;
+  gap: 17px;
 }
 
 .sale-summary div {
   display: flex;
   justify-content: space-between;
   gap: 15px;
-  color: #aaa;
+  color: #999;
+  font-size: 13px;
 }
 
 .sale-summary strong {
-  color: white;
+  color: #eee;
+  font-size: 14px;
 }
 
 .sale-summary .sale-total {
-  border-top: 1px solid #444;
-  padding-top: 15px;
+  border-top: 1px solid #383838;
+  padding-top: 18px;
   color: #e8bd70;
-  font-size: 18px;
+  font-size: 16px;
+  font-weight: bold;
 }
 
 .sale-summary .sale-total strong {
   color: #e8bd70;
-  font-size: 22px;
+  font-size: 23px;
+}
+
+/* =========================================
+   BUTTONS
+========================================= */
+
+.cashier-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-top: 25px;
+}
+
+.cashier-actions button,
+.booking-search-form button,
+.complete-sale-button {
+  background: linear-gradient(135deg, #f0cf91, #d5a954);
+  color: #15110a;
+  border: none;
+  padding: 15px 22px;
+  border-radius: 8px;
+  font-weight: bold;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.cashier-actions button:hover,
+.booking-search-form button:hover,
+.complete-sale-button:hover:not(:disabled) {
+  background: linear-gradient(135deg, #ffe2aa, #e8bd70);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(232, 189, 112, 0.15);
 }
 
 .complete-sale-button {
-  padding: 16px;
-  border: none;
-  border-radius: 6px;
-  background: #e8bd70;
-  color: #111;
-  font-size: 15px;
-  font-weight: bold;
-  cursor: pointer;
+  width: 100%;
+  padding: 18px;
+  font-size: 14px;
+  letter-spacing: 0.3px;
 }
 
-.complete-sale-button:hover {
-  background: #f4d49b;
-}
-
-.complete-sale-button:disabled {
+.complete-sale-button:disabled,
+.booking-search-form button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
 }
 
-.cashier-error {
-  color: #ff7777 !important;
-}
-
-.cashier-success {
-  color: #63d69a !important;
-  padding: 12px;
-  border: 1px solid #28583d;
-  border-radius: 6px;
-  background: #10251a;
-}
-
-/* BOOKING LOOKUP */
+/* =========================================
+   BOOKING LOOKUP
+========================================= */
 
 .booking-search-form {
   display: flex;
   gap: 12px;
-  margin-top: 22px;
+  margin-top: 25px;
   flex-wrap: wrap;
 }
 
 .booking-search-form input {
   flex: 1;
   min-width: 240px;
-  padding: 14px 16px;
-  background: #171717;
-  border: 1px solid #555;
-  border-radius: 6px;
-  color: #fff;
-  font-size: 15px;
+  min-height: 49px;
+  padding: 14px 17px;
+  background: #0c0d0f;
+  border: 1px solid #353638;
+  border-radius: 8px;
+  color: white;
+  font-size: 14px;
+  transition: 0.2s;
+}
+
+.booking-search-form input::placeholder {
+  color: #707070;
 }
 
 .booking-search-form input:focus {
   outline: none;
   border-color: #e8bd70;
+  box-shadow: 0 0 0 3px rgba(232, 189, 112, 0.08);
 }
 
 .booking-results {
   display: grid;
   gap: 18px;
-  margin-top: 25px;
+  margin-top: 28px;
 }
 
 .booking-result-card {
-  background: #171717;
-  border: 1px solid #383838;
-  border-radius: 10px;
-  padding: 24px;
+  background: #101113;
+  border: 1px solid #303133;
+  border-radius: 12px;
+  padding: 25px;
+  transition: 0.25s;
+}
+
+.booking-result-card:hover {
+  border-color: rgba(232, 189, 112, 0.4);
 }
 
 .booking-result-header {
@@ -395,16 +549,17 @@
   align-items: center;
   justify-content: space-between;
   gap: 15px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid #383838;
+  padding-bottom: 22px;
+  border-bottom: 1px solid #303030;
 }
 
 .booking-result-header span:first-child,
 .booking-result-grid span {
   display: block;
-  color: #aaa;
-  font-size: 12px;
-  margin-bottom: 8px;
+  color: #888;
+  font-size: 11px;
+  letter-spacing: 1px;
+  margin-bottom: 9px;
 }
 
 .booking-result-header h3 {
@@ -414,23 +569,25 @@
 }
 
 .booking-status {
-  background: #29251d;
+  background: rgba(232, 189, 112, 0.1);
+  border: 1px solid rgba(232, 189, 112, 0.2);
   color: #e8bd70;
-  padding: 8px 14px;
-  border-radius: 20px;
-  font-size: 12px;
+  padding: 9px 15px;
+  border-radius: 25px;
+  font-size: 11px;
   text-transform: uppercase;
+  font-weight: bold;
 }
 
 .booking-result-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 25px;
-  padding-top: 22px;
+  gap: 26px;
+  padding-top: 24px;
 }
 
 .booking-result-grid strong {
-  color: #fff;
+  color: #eee;
   font-size: 14px;
   overflow-wrap: anywhere;
 }
@@ -443,11 +600,16 @@
   color: #e8bd70 !important;
 }
 
-/* TRANSACTIONS */
+/* =========================================
+   TRANSACTIONS TABLE
+========================================= */
 
 .cashier-table-wrap {
   overflow-x: auto;
   width: 100%;
+  margin-top: 25px;
+  border: 1px solid #303133;
+  border-radius: 10px;
 }
 
 .cashier-table {
@@ -459,58 +621,138 @@
 
 .cashier-table th,
 .cashier-table td {
-  padding: 14px 12px;
-  border-bottom: 1px solid #333;
+  padding: 17px 15px;
+  border-bottom: 1px solid #292a2c;
   white-space: nowrap;
+  font-size: 12px;
 }
 
 .cashier-table th {
   color: #e8bd70;
+  background: #1c1c1c;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
 }
 
 .cashier-table td {
-  color: #eee;
+  color: #ddd;
 }
 
-/* RESPONSIVE */
+.cashier-table tbody tr {
+  transition: background 0.2s;
+}
 
-@media (max-width: 900px) {
+.cashier-table tbody tr:hover {
+  background: rgba(232, 189, 112, 0.045);
+}
+
+.cashier-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* =========================================
+   MESSAGES
+========================================= */
+
+.cashier-error {
+  color: #ff8585 !important;
+  background: rgba(255, 80, 80, 0.07);
+  border: 1px solid rgba(255, 80, 80, 0.2);
+  border-radius: 8px;
+  padding: 13px 16px;
+  font-size: 13px;
+}
+
+.cashier-success {
+  color: #63d69a !important;
+  padding: 15px;
+  border: 1px solid #28583d;
+  border-radius: 8px;
+  background: #10251a;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 1100px) {
+  .cashier-main {
+    padding: 30px 25px;
+  }
+
   .cashier-stats {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cashier-sidebar {
+    width: 220px;
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 750px) {
   .cashier-page {
     flex-direction: column;
   }
 
   .cashier-sidebar {
     width: 100%;
+    height: auto;
     min-height: auto;
-    gap: 20px;
+    position: relative;
+    padding: 20px;
+    border-right: none;
+    border-bottom: 1px solid rgba(232, 189, 112, 0.15);
   }
 
   .cashier-brand {
-    margin-bottom: 10px;
+    margin-bottom: 20px;
+  }
+
+  .cashier-sidebar nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .cashier-sidebar nav a {
+    padding: 10px 12px;
+    font-size: 12px;
   }
 
   .cashier-sidebar button {
-    margin-top: 10px;
+    margin-top: 18px;
   }
 
   .cashier-main {
-    padding: 20px;
-  }
-
-  .cashier-stats {
-    grid-template-columns: 1fr;
+    padding: 25px 18px;
   }
 
   .cashier-header {
     align-items: flex-start;
     flex-direction: column;
-    gap: 15px;
+    gap: 17px;
+  }
+
+  .cashier-section {
+    padding: 22px 18px;
+  }
+}
+
+@media (max-width: 500px) {
+  .cashier-stats {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+
+  .cashier-stat-card {
+    padding: 22px;
+  }
+
+  .cashier-header h1 {
+    font-size: 27px;
   }
 
   .booking-result-card {
@@ -519,10 +761,68 @@
 
   .booking-result-grid {
     grid-template-columns: 1fr;
-    gap: 18px;
+    gap: 19px;
+  }
+
+  .booking-result-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .booking-search-form {
+    flex-direction: column;
+  }
+
+  .booking-search-form input {
+    min-width: 0;
+    width: 100%;
   }
 
   .booking-search-form button {
     width: 100%;
   }
+
+  .cashier-seat-grid {
+    grid-template-columns: repeat(auto-fill, minmax(35px, 1fr));
+    gap: 7px;
+  }
+
+  .cashier-seat {
+    min-height: 35px;
+    font-size: 10px;
+  }
+
+  .seat-legend {
+    gap: 12px;
+  }
+
+  .sale-summary {
+    padding: 17px;
+  }
+
+  .cashier-main {
+    padding: 20px 13px;
+  }
+}
+
+/* =========================================
+   SCROLLBAR
+========================================= */
+
+.cashier-page ::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.cashier-page ::-webkit-scrollbar-track {
+  background: #101113;
+}
+
+.cashier-page ::-webkit-scrollbar-thumb {
+  background: #51432d;
+  border-radius: 10px;
+}
+
+.cashier-page ::-webkit-scrollbar-thumb:hover {
+  background: #e8bd70;
 }
