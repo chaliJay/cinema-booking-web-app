@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import "./AdminPanel.css";
 import API_URL from "../config.js";
+import { Link } from "react-router-dom";
 
 const API = API_URL;
 
@@ -69,8 +70,8 @@ export default function AdminPanel() {
   return (
     <div className="ap-root">
       <div className="ap-nav">
-        <Link to="/" className="cashier-home-link">
-  <h1>Cashier Dashboard</h1>
+        <Link to="/" className="ap-home-link">
+  <h1>Cinema Admin</h1>
 </Link>
         {tabs.map(([id, label]) => (
           <button key={id} onClick={() => setTab(id)} className={`ap-nav-btn ${tab === id ? "ap-active" : ""}`}>

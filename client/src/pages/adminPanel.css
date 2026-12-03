@@ -639,3 +639,13 @@ button.ap-seat:hover:not(.ap-off) {
 .ap-root ::-webkit-scrollbar-thumb:hover {
   background: #e8bd70;
 }
+.ap-home-link {
+  color: #d6b36a;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.ap-home-link:hover {
+  color: #ffffff;
+} 
