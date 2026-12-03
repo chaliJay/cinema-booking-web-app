@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import "./AdminPanel.css";
 import API_URL from "../config.js";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 const API = API_URL;
 
@@ -36,6 +37,7 @@ export default function AdminPanel() {
   const [tab, setTab] = useState("dashboard");
   const [data, setData] = useState({ movies: [], rooms: [], shows: [], bookings: [], stats: null });
   const [error, setError] = useState("");
+  const { t } = useTranslation()
 
   const reload = useCallback(async () => {
     try {
@@ -314,7 +316,7 @@ function Bookings({ shows, bookings }) {
         <Field label="Show reservations for">
           <select className="ap-input" value={showId} onChange={(e) => setShowId(e.target.value)}>
             <option value="all">All showtimes</option>
-            {shows.map((s) => <option key={s.id} value={s.id}>{s.movie} – {fmt(s.start_at)} – {s.room}</option>)}
+            {shows.map((s) => <option key={s.id} value={s.id}>{s.movie}  {fmt(s.start_at)} – {s.room}</option>)}
           </select>
         </Field>
       </Card>
