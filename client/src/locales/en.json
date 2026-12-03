@@ -1,10 +1,10 @@
 {
   "nav": {
     "home": "Home",
-    "movies": "Elokuvat",
+    "movies": "Movies",
     "about": "About",
     "contact": "Contact",
-    "login": "Kirjaudu sisään",
+    "login": "Login",
     "sign_up": "Sign Up",
     "logout": "Logout",
     "my_account": "My Account",
