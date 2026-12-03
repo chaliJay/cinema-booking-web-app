@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import API_URL from "../config.js";
 import { useTranslation } from "react-i18next";
+import Footer from "./Footer.jsx";
 
 
 export default function Success() {

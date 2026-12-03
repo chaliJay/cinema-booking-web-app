@@ -189,13 +189,13 @@ FROM (VALUES
 ) AS v(title, poster, age, mins)
 WHERE NOT EXISTS (SELECT 1 FROM movies m WHERE m.title = v.title);
 
--- 6. Shows: today + next 2 days, 16:30 and 19:30, every demo movie in every room
+-- 6. Shows: today + next 10 days, 16:30 and 19:30, every demo movie in every room
 INSERT INTO shows (movie_id, room_id, start_at, base_price)
 SELECT m.id, r.id, current_date + d * interval '1 day' + x.t::time,
        CASE WHEN r.capacity = 200 THEN 13.50 ELSE 12.00 END
 FROM movies m
 CROSS JOIN rooms r
-CROSS JOIN generate_series(0, 2) AS d
+CROSS JOIN generate_series(0, 10) AS d
 CROSS JOIN (VALUES ('16:30'), ('19:30')) AS x(t)
 WHERE m.title IN ('Angry Bird', 'Dooms Days', 'Gollum')
   AND NOT EXISTS (SELECT 1 FROM shows s

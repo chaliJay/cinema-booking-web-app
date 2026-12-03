@@ -5,6 +5,7 @@ import "../css/booking.css";
 import { useNavigate } from "react-router-dom";
 import API_URL from "../config.js";
 import { useTranslation } from "react-i18next";
+import Footer from "./Footer.jsx";
 
 const ticketPrice = 12;
 
@@ -330,20 +331,7 @@ export default function Movies() {
 
       </main>
 
-      {/* FOOTER */}
-      <footer className="movies-footer">
-        <h3>RIO <span>CINEMA</span></h3>
-
-        <p>
-          More than just a movie. It's an experience.
-        </p>
-
-        <div className="footer-line"></div>
-
-        <small>
-          © 2026 Rio Cinema. All rights reserved.
-        </small>
-      </footer>
+      <Footer></Footer>
 
     </>
   );

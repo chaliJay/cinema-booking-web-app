@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import "../css/seatReservation.css";
 import "../css/booking.css";
 import Header from "./Header.jsx";
+import Footer from "./Footer.jsx";
 import API_URL from "../config.js";
 import { useTranslation } from "react-i18next";
 
@@ -328,7 +329,7 @@ const handlePayNow = async () => {
         </div>
       )}
     </div>
-
+    <Footer></Footer>
     </>
     
   );

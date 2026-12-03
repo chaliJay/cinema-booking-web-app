@@ -5,6 +5,7 @@ import Header from "./Header.jsx";
 import "../css/auth.css";
 import API_URL from "../config.js";
 import { useTranslation } from "react-i18next";
+import Footer from "./Footer.jsx";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -106,6 +107,7 @@ export default function Login() {
           </p>
         </div>
       </div>
+      <Footer></Footer>
     </>
   );
 }

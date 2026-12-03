@@ -643,5 +643,6 @@ export default function Cashier() {
         </section>
       </main>
     </div>
+    
   );
 }

@@ -4,6 +4,7 @@ import Header from "./Header.jsx";
 import "../css/showSelect.css";
 import API_URL from "../config.js";
 import { useTranslation } from "react-i18next";
+import Footer from "./Footer.jsx";
 
 export default function ShowSelect() {
   const navigate = useNavigate();
@@ -112,6 +113,7 @@ export default function ShowSelect() {
           Select Seats
         </button>
       </div>
+    <Footer></Footer>
     </>
   );
 }
