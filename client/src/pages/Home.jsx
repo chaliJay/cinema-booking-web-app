@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import "../css/home.css";
 import API_URL from "../config.js";
 import { useTranslation } from "react-i18next";
+import Footer from "./Footer.jsx";
 
 export default function Home() {
   const navigate = useNavigate();
@@ -299,30 +300,7 @@ export default function Home() {
         </section>
 
       </main>
-
-
-      {/* ==============================
-          FOOTER
-      ============================== */}
-
-      <footer className="home-footer">
-
-        <h2>
-          {t("movie.rio")} <span>{t("movie.cinema")}</span>
-        </h2>
-
-        <p>
-          {t("movie.making_eveery_movie_moment_unforgettable")}
-        </p>
-
-        <div className="footer-line"></div>
-
-        <p className="copyright">
-          © {t("movie.2026_rio_cinema")}
-        </p>
-
-      </footer>
-
-    </>
+      <><Footer></Footer></>
+</>
   );
 }
