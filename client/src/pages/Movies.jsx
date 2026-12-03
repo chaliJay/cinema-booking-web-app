@@ -12,6 +12,7 @@ const ticketPrice = 12;
 export default function Movies() {
   const navigate = useNavigate();
   const { t } = useTranslation();
+
   // Movies and filters
   const [movies, setMovies] = useState([]);
   const [searchValue, setSearchValue] = useState("");
@@ -42,16 +43,14 @@ export default function Movies() {
         setMovies(data);
       } catch (error) {
         console.error("Movie fetching error:", error);
-        setFetchError(
-          "We couldn't load the movies. Please try again."
-        );
+        setFetchError(t("movies.fetch_error"));
       } finally {
         setLoading(false);
       }
     };
 
     fetchMovies();
-  }, []);
+  }, [t]);
 
   // Search and genre filtering
   function isVisible(movie) {
@@ -67,8 +66,9 @@ export default function Movies() {
 
     const matchesGenre =
       selectedGenre === "all" ||
-      genre.some((item) =>
-        item.toLowerCase().trim() === selectedGenre.toLowerCase()
+      genre.some(
+        (item) =>
+          item.toLowerCase().trim() === selectedGenre.toLowerCase()
       );
 
     return matchesSearch && matchesGenre;
@@ -80,7 +80,6 @@ export default function Movies() {
     setSearchValue("");
     setSelectedGenre("all");
   }
-
 
   return (
     <>
@@ -94,21 +93,21 @@ export default function Movies() {
           <div className="movie-section-heading">
             <div>
               <span className="section-eyebrow">
-                FIND YOUR NEXT EXPERIENCE
+                {t("movies.eyebrow")}
               </span>
 
               <h2>
-                Now Showing <span>&</span> Upcoming
+                {t("movies.heading")} <span>&</span> {t("movies.upcoming")}
               </h2>
 
               <p>
-                Find the perfect film for your next cinema experience.
+                {t("movies.subtitle")}
               </p>
             </div>
 
             <div className="movie-count">
               <span>{filteredMovies.length}</span>
-              <small>MOVIES</small>
+              <small>{t("movies.movie_count")}</small>
             </div>
           </div>
 
@@ -120,11 +119,9 @@ export default function Movies() {
 
               <input
                 type="text"
-                placeholder="Search movies by title..."
+                placeholder={t("movies.search_placeholder")}
                 value={searchValue}
-                onChange={(e) =>
-                  setSearchValue(e.target.value)
-                }
+                onChange={(e) => setSearchValue(e.target.value)}
               />
 
               {searchValue && (
@@ -132,7 +129,7 @@ export default function Movies() {
                   type="button"
                   className="clear-search"
                   onClick={() => setSearchValue("")}
-                  aria-label="Clear search"
+                  aria-label={t("movies.clear_search")}
                 >
                   ×
                 </button>
@@ -142,17 +139,15 @@ export default function Movies() {
             <div className="movie-filter">
               <select
                 value={selectedGenre}
-                onChange={(e) =>
-                  setSelectedGenre(e.target.value)
-                }
-                aria-label="Filter movies by genre"
+                onChange={(e) => setSelectedGenre(e.target.value)}
+                aria-label={t("movies.filter_label")}
               >
-                <option value="all">All Genres</option>
-                <option value="Action">Action</option>
-                <option value="Adventure">Adventure</option>
-                <option value="Drama">Drama</option>
-                <option value="Sci-Fi">Sci-Fi</option>
-                <option value="Thriller">Thriller</option>
+                <option value="all">{t("movies.all_genres")}</option>
+                <option value="Action">{t("movies.action")}</option>
+                <option value="Adventure">{t("movies.adventure")}</option>
+                <option value="Drama">{t("movies.drama")}</option>
+                <option value="Sci-Fi">{t("movies.sci_fi")}</option>
+                <option value="Thriller">{t("movies.thriller")}</option>
               </select>
             </div>
 
@@ -161,7 +156,7 @@ export default function Movies() {
               onClick={handleReset}
               type="button"
             >
-              Reset Filters
+              {t("movies.reset_filters")}
             </button>
 
           </div>
@@ -170,19 +165,17 @@ export default function Movies() {
           {loading && (
             <div className="movie-status">
               <div className="movie-spinner"></div>
-              <p>Preparing your movie experience...</p>
+              <p>{t("movies.loading")}</p>
             </div>
           )}
 
           {/* ERROR */}
           {!loading && fetchError && (
             <div className="movie-status movie-error">
-              <h3>Something went wrong</h3>
+              <h3>{t("movies.error_heading")}</h3>
               <p>{fetchError}</p>
-              <button
-                onClick={() => window.location.reload()}
-              >
-                Try Again
+              <button onClick={() => window.location.reload()}>
+                {t("movies.try_again")}
               </button>
             </div>
           )}
@@ -195,9 +188,9 @@ export default function Movies() {
                 const genres = Array.isArray(movie.genre)
                   ? movie.genre
                   : (movie.genre || "")
-                    .split(",")
-                    .map((g) => g.trim())
-                    .filter(Boolean);
+                      .split(",")
+                      .map((g) => g.trim())
+                      .filter(Boolean);
 
                 return (
                   <article
@@ -222,7 +215,7 @@ export default function Movies() {
 
                       <div className="poster-details">
                         <span className="poster-label">
-                          RIO CINEMA PRESENTS
+                          {t("movies.presents")}
                         </span>
 
                         <h3>{movie.title}</h3>
@@ -235,7 +228,7 @@ export default function Movies() {
                             })
                           }
                         >
-                          BOOK YOUR TICKETS <span>→</span>
+                          {t("movies.book_tickets")} <span>→</span>
                         </button>
                       </div>
                     </div>
@@ -258,19 +251,19 @@ export default function Movies() {
 
                         {movie.runtime_min && (
                           <span>
-                            {movie.runtime_min} min
+                            {movie.runtime_min} {t("movies.minutes")}
                           </span>
                         )}
                       </div>
 
                       <p className="movie-description">
                         {movie.label ||
-                          "Experience this movie on the big screen at Rio Cinema."}
+                          t("movies.default_description")}
                       </p>
 
                       <div className="movie-card-bottom">
                         <div className="movie-price">
-                          <small>STARTING FROM</small>
+                          <small>{t("movies.starting_from")}</small>
                           <strong>€{ticketPrice.toFixed(2)}</strong>
                         </div>
 
@@ -282,7 +275,7 @@ export default function Movies() {
                             })
                           }
                         >
-                          Book Now <span>→</span>
+                          {t("movies.book_now")} <span>→</span>
                         </button>
                       </div>
 
@@ -298,14 +291,14 @@ export default function Movies() {
           {!loading && !fetchError && filteredMovies.length === 0 && (
             <div className="movie-status no-movies">
               <span>✦</span>
-              <h3>No movies found</h3>
+              <h3>{t("movies.no_movies")}</h3>
+
               <p>
-                We couldn't find any movies matching your search.
-                Try another title or genre.
+                {t("movies.no_movies_description")}
               </p>
 
               <button onClick={handleReset}>
-                Show All Movies
+                {t("movies.show_all")}
               </button>
             </div>
           )}
@@ -315,24 +308,22 @@ export default function Movies() {
         {/* CINEMA EXPERIENCE BANNER */}
         <section className="movies-experience">
           <div className="experience-content">
-            <span>YOUR SEAT. YOUR STORY. YOUR CINEMA.</span>
+            <span>{t("movies.banner_eyebrow")}</span>
 
             <h2>
-              Every Movie Deserves
-              <em> The Big Screen.</em>
+              {t("movies.banner_heading")}
+              <em> {t("movies.banner_highlight")}</em>
             </h2>
 
             <p>
-              Get ready for unforgettable stories,
-              incredible moments and the magic of Rio Cinema.
+              {t("movies.banner_description")}
             </p>
           </div>
         </section>
 
       </main>
 
-      <Footer></Footer>
-
+      <Footer />
     </>
   );
 }

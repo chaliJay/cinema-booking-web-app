@@ -5,12 +5,11 @@ import { useTranslation } from "react-i18next";
 import LanguageSwitcher from "./LanguageSwitcher";
 
 export default function Header({
-  
   aboutHref = "#",
   contactHref = "#"
 }) {
   const navigate = useNavigate();
-   const { t } = useTranslation();
+  const { t } = useTranslation();
 
   const [user, setUser] = useState(() => {
     try {
@@ -62,7 +61,7 @@ export default function Header({
             <span>Hi, {user.name}</span>
 
             {user.role === "cashier" ? (
-              <Link to="/cashier">{t("nav.cashier_dashbord")}</Link>
+              <Link to="/cashier">{t("nav.cashier_dashboard")}</Link>
             ) : (
               <Link to="/account">{t("nav.my_account")}</Link>
             )}
@@ -72,12 +71,13 @@ export default function Header({
             </button>
           </>
         ) : (
-              <>
+          <>
             <Link to="/login">{t("nav.login")}</Link>
             <Link to="/signup">{t("nav.sign_up")}</Link>
-            <LanguageSwitcher />
           </>
         )}
+
+        <LanguageSwitcher />
       </nav>
     </header>
   );
