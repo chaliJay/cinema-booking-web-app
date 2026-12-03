@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import "./AdminPanel.css";
+import "./adminPanel.css";
 import API_URL from "../config.js";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
