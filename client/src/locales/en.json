@@ -9,7 +9,8 @@
     "sign_up": "Sign Up",
     "logout": "Logout",
     "my_account": "My Account",
-    "cashier_dashbord": "Cashier Dashboard"
+    "cashier_dashbord": "Cashier Dashboard",
+    "admin_dashbord": "Admin Dashboard"
   },
   "movie": {
     "welcome": "WELCOME TO RIO CINEMA",
@@ -49,12 +50,10 @@
     "search_placeholder": "Search movies by title...",
     "clear_search": "Clear search",
     "filter_label": "Filter movies by genre",
-    "all_genres": "All Genres",
-    "action": "Action",
-    "adventure": "Adventure",
-    "drama": "Drama",
-    "sci_fi": "Sci-Fi",
-    "thriller": "Thriller",
+    "all_movies": "All Movies",
+    "now_showing": "Now Showing",
+    "up_comming_movies": "Up Comming Movies",
+    "kids_movies": "Kids Movies",
     "reset_filters": "Reset Filters",
     "loading": "Preparing your movie experience...",
     "fetch_error": "We couldn't load the movies. Please try again.",

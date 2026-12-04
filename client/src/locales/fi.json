@@ -9,7 +9,8 @@
     "sign_up": "Rekisteröidy",
     "logout": "Kirjaudu ulos",
     "my_account": "Oma tili",
-    "cashier_dashbord": "Kassan hallintanäkymä"
+    "cashier_dashbord": "Kassan hallintanäkymä",
+    "admin_dashbord": "Ylläpitäjän hallintapaneeli"
   },
   "movie": {
     "welcome": "TERVETULOA RIO CINEMAAN",
@@ -49,12 +50,10 @@
     "search_placeholder": "Etsi elokuvia nimellä...",
     "clear_search": "Tyhjennä haku",
     "filter_label": "Suodata elokuvia genren mukaan",
-    "all_genres": "Kaikki genret",
-    "action": "Toiminta",
-    "adventure": "Seikkailu",
-    "drama": "Draama",
-    "sci_fi": "Scifi",
-    "thriller": "Trilleri",
+    "all_movies": "Kaikki Elokuvat",
+    "now_showing": "Nyt Ohjelmistossa",
+    "up_comming_movies": "Tulevat Elokuvat",
+    "kids_movies": "Lasten Elokuvat",
     "reset_filters": "Tyhjennä suodattimet",
     "loading": "Valmistellaan elokuvakokemustasi...",
     "fetch_error": "Elokuvien lataaminen epäonnistui. Yritä uudelleen.",

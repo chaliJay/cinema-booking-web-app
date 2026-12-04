@@ -52,23 +52,22 @@ export default function Header({
       <nav>
         <Link to="/">{t("nav.home")}</Link>
         <Link to="/movies">{t("nav.movies")}</Link>
-
-        <a href={aboutHref}>{t("nav.about")}</a>
-        <a href={contactHref}>{t("nav.contact")}</a>
-
-        {user ? (
+      
+      {user ? (
           <>
             <span>Hi, {user.name}</span>
 
-            {user.role === "cashier" ? (
-              <Link to="/cashier">{t("nav.cashier_dashboard")}</Link>
+            {user.role === "admin" ? (
+              <Link to="/adminPanel">{t("nav.admin_dashbord")}</Link>
+            ) : user.role === "cashier" ? (
+              <Link to="/cashier">{t("nav.cashier_dashbord")}</Link>
             ) : (
               <Link to="/account">{t("nav.my_account")}</Link>
             )}
 
-            <button onClick={handleLogout}>
+            <Link to="/home" onClick={handleLogout}>
               {t("nav.logout")}
-            </button>
+            </Link>
           </>
         ) : (
           <>

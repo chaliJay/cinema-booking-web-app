@@ -72,9 +72,10 @@ export default function AdminPanel() {
   return (
     <div className="ap-root">
       <div className="ap-nav">
-        <Link to="/" className="ap-home-link">
-  <h1>Cinema Admin</h1>
-</Link>
+        <h1>Cinema Admin</h1>
+        <button onClick={() => {window.location.href = "/home"}} className="ap-nav-btn">
+            Home
+          </button>
         {tabs.map(([id, label]) => (
           <button key={id} onClick={() => setTab(id)} className={`ap-nav-btn ${tab === id ? "ap-active" : ""}`}>
             {label}

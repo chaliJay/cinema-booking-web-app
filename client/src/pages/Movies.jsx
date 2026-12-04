@@ -142,12 +142,10 @@ export default function Movies() {
                 onChange={(e) => setSelectedGenre(e.target.value)}
                 aria-label={t("movies.filter_label")}
               >
-                <option value="all">{t("movies.all_genres")}</option>
-                <option value="Action">{t("movies.action")}</option>
-                <option value="Adventure">{t("movies.adventure")}</option>
-                <option value="Drama">{t("movies.drama")}</option>
-                <option value="Sci-Fi">{t("movies.sci_fi")}</option>
-                <option value="Thriller">{t("movies.thriller")}</option>
+                <option value="all">{t("movies.all_movies")}</option>
+                <option value="Action">{t("movies.now_showing")}</option>
+                <option value="Adventure">{t("movies.up_comming_movies")}</option>
+                <option value="Drama">{t("movies.kids_movies")}</option>
               </select>
             </div>
 
