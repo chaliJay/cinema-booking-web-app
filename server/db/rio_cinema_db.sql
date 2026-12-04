@@ -329,3 +329,79 @@ VALUES (
   crypt('12345678', gen_salt('bf', 12)),
   'cashier'
 );
+
+
+-- ============================================
+-- RIO CINEMA - EMAIL OTP DATABASE SETUP
+-- ============================================
+
+-- 1. Add email verification to users
+ALTER TABLE users
+ADD COLUMN IF NOT EXISTS email_verified BOOLEAN NOT NULL DEFAULT TRUE;
+
+
+-- 2. Create email OTP table
+CREATE TABLE IF NOT EXISTS email_otps (
+    id BIGSERIAL PRIMARY KEY,
+
+    user_id INTEGER NOT NULL
+        REFERENCES users(id) ON DELETE CASCADE,
+
+    purpose VARCHAR(20) NOT NULL
+        CHECK (purpose IN ('signup', 'login')),
+
+    otp_hash TEXT NOT NULL,
+
+    expires_at TIMESTAMPTZ NOT NULL,
+
+    attempts INTEGER NOT NULL DEFAULT 0,
+
+    consumed_at TIMESTAMPTZ,
+
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+
+-- 3. Create index for faster OTP lookup
+CREATE INDEX IF NOT EXISTS email_otps_user_purpose_idx
+ON email_otps (user_id, purpose);
+
+
+-- ============================================
+-- VERIFICATION QUERIES
+-- ============================================
+
+-- 4. Check user email verification status
+SELECT
+    id,
+    name,
+    email,
+    email_verified
+FROM users
+ORDER BY id;
+
+
+-- 5. Check OTP records
+SELECT
+    id,
+    user_id,
+    purpose,
+    expires_at,
+    attempts,
+    consumed_at,
+    created_at
+FROM email_otps
+ORDER BY created_at DESC;
+
+
+-- 6. View OTP records with user email
+SELECT
+    u.email,
+    o.purpose,
+    o.expires_at,
+    o.attempts,
+    o.consumed_at,
+    o.created_at
+FROM email_otps o
+JOIN users u ON u.id = o.user_id
+ORDER BY o.created_at DESC;

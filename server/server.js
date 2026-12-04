@@ -7,6 +7,8 @@ require("dotenv").config();
 
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const crypto = require("crypto");
+const { Resend } = require("resend");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -337,11 +339,108 @@ app.get("/api/verify-session", async (req, res) => {
 // AUTHENTICATION SYSTEM
 // =====================================
 
-// SIGNUP
+
+// =====================================
+// AUTHENTICATION SYSTEM WITH EMAIL OTP
+// =====================================
+
+const resendClient = process.env.RESEND_API_KEY
+    ? new Resend(process.env.RESEND_API_KEY)
+    : null;
+
+function createOtp() {
+    return crypto.randomInt(100000, 1000000).toString();
+}
+
+function hashOtp(otp) {
+    return crypto.createHash("sha256").update(otp).digest("hex");
+}
+
+async function sendOtpEmail(user, otp, purpose) {
+    if (!resendClient) {
+        throw new Error("RESEND_API_KEY is missing.");
+    }
+
+    if (!process.env.EMAIL_FROM) {
+        throw new Error("EMAIL_FROM is missing.");
+    }
+
+    const subject = purpose === "signup"
+        ? "Verify your Rio Cinema email"
+        : "Your Rio Cinema login code";
+
+    const heading = purpose === "signup"
+        ? "Verify your email address"
+        : "Your login verification code";
+
+    const { error } = await resendClient.emails.send({
+        from: process.env.EMAIL_FROM,
+        to: user.email,
+        subject,
+        html: `
+            <div style="font-family:Arial,sans-serif;background:#111;color:#fff;padding:30px;text-align:center;">
+                <h1 style="color:#e8bd70;">RIO CINEMA</h1>
+                <h2>${heading}</h2>
+                <p>Hello ${String(user.name || "Customer").replace(/[&<>"']/g, "")},</p>
+                <p>Your verification code is:</p>
+                <h1 style="letter-spacing:8px;color:#e8bd70;">${otp}</h1>
+                <p>This code expires in 10 minutes.</p>
+                <p>If you did not request this code, you can ignore this email.</p>
+            </div>
+        `
+    });
+
+    if (error) {
+        console.error("Resend email error:", error);
+        throw new Error("Could not send verification email.");
+    }
+}
+
+async function sendUserOtp(user, purpose) {
+    const recent = await pool.query(
+        `SELECT id
+         FROM email_otps
+         WHERE user_id = $1
+           AND purpose = $2
+           AND created_at > NOW() - INTERVAL '60 seconds'
+         LIMIT 1`,
+        [user.id, purpose]
+    );
+
+    if (recent.rows.length > 0) {
+        throw new Error("Please wait 60 seconds before requesting another code.");
+    }
+
+    const otp = createOtp();
+
+    // Send the email before saving the new code.
+    await sendOtpEmail(user, otp, purpose);
+
+    // Invalidate previous codes for this purpose.
+    await pool.query(
+        `UPDATE email_otps
+         SET consumed_at = NOW()
+         WHERE user_id = $1
+           AND purpose = $2
+           AND consumed_at IS NULL`,
+        [user.id, purpose]
+    );
+
+    await pool.query(
+        `INSERT INTO email_otps
+            (user_id, purpose, otp_hash, expires_at)
+         VALUES ($1, $2, $3, NOW() + INTERVAL '10 minutes')`,
+        [user.id, purpose, hashOtp(otp)]
+    );
+}
+
+// =====================================
+// SIGNUP - SEND VERIFICATION OTP
+// =====================================
 
 app.post("/api/auth/signup", async (req, res) => {
     try {
-        const { name, email, password } = req.body;
+        const { name, email, password } = req.body || {};
 
         if (!name || !email || !password) {
             return res.status(400).json({
@@ -349,19 +448,19 @@ app.post("/api/auth/signup", async (req, res) => {
             });
         }
 
-        if (name.trim().length > 100) {
+        if (typeof name !== "string" || name.trim().length > 100) {
             return res.status(400).json({
                 error: "Name must be less than 100 characters."
             });
         }
 
-        if (!EMAIL_RE.test(email)) {
+        if (typeof email !== "string" || !EMAIL_RE.test(email.trim())) {
             return res.status(400).json({
                 error: "Enter a valid email address."
             });
         }
 
-        if (password.length < 8) {
+        if (typeof password !== "string" || password.length < 8) {
             return res.status(400).json({
                 error: "Password must be at least 8 characters."
             });
@@ -369,58 +468,59 @@ app.post("/api/auth/signup", async (req, res) => {
 
         const normalizedEmail = email.trim().toLowerCase();
 
-        const existingUser = await pool.query(
+        const existing = await pool.query(
             "SELECT id FROM users WHERE email = $1",
             [normalizedEmail]
         );
 
-        if (existingUser.rows.length > 0) {
+        if (existing.rows.length > 0) {
             return res.status(409).json({
-                error: "An account with this email already exists."
+                error: "An account with this email already exists. Please log in."
             });
         }
 
         const passwordHash = await bcrypt.hash(password, 12);
 
         const result = await pool.query(
-            `INSERT INTO users (name, email, password_hash)
-             VALUES ($1, $2, $3)
+            `INSERT INTO users
+                (name, email, password_hash, email_verified)
+             VALUES ($1, $2, $3, FALSE)
              RETURNING id, name, email, role`,
             [name.trim(), normalizedEmail, passwordHash]
         );
 
         const user = result.rows[0];
 
-        const token = jwt.sign(
-            {
-                id: user.id,
-                email: user.email,
-                name: user.name
-            },
-            process.env.JWT_SECRET,
-            { expiresIn: "7d" }
-        );
+        await sendUserOtp(user, "signup");
 
         res.status(201).json({
-            message: "Account created successfully!",
-            token,
-            user
+            success: true,
+            requiresOtp: true,
+            purpose: "signup",
+            email: user.email,
+            message: "Verification code sent to your email."
         });
 
     } catch (error) {
         console.error("Signup error:", error);
 
+        if (error.message.includes("wait 60 seconds")) {
+            return res.status(429).json({ error: error.message });
+        }
+
         res.status(500).json({
-            error: "Unable to create account."
+            error: error.message || "Unable to create account."
         });
     }
 });
 
-// LOGIN
+// =====================================
+// LOGIN - CHECK PASSWORD AND SEND OTP
+// =====================================
 
 app.post("/api/auth/login", async (req, res) => {
     try {
-        const { email, password } = req.body;
+        const { email, password } = req.body || {};
 
         if (!email || !password) {
             return res.status(400).json({
@@ -431,7 +531,9 @@ app.post("/api/auth/login", async (req, res) => {
         const normalizedEmail = email.trim().toLowerCase();
 
         const result = await pool.query(
-            "SELECT * FROM users WHERE email = $1",
+            `SELECT id, name, email, role, password_hash, email_verified
+             FROM users
+             WHERE email = $1`,
             [normalizedEmail]
         );
 
@@ -442,7 +544,6 @@ app.post("/api/auth/login", async (req, res) => {
         }
 
         const user = result.rows[0];
-        console.log("LOGIN USER:", user.email, "ROLE:", user.role);
 
         const passwordMatch = await bcrypt.compare(
             password,
@@ -453,6 +554,173 @@ app.post("/api/auth/login", async (req, res) => {
             return res.status(401).json({
                 error: "Invalid email or password."
             });
+        }
+        // These two staff accounts can log in without email OTP.
+// Both the email AND database role must match.
+const staffWithoutOtp = {
+    "cashier@riocinema.fi": "cashier",
+    "admin@riocinema.fi": "admin"
+};
+
+if (
+    staffWithoutOtp[normalizedEmail] &&
+    user.role === staffWithoutOtp[normalizedEmail]
+) {
+    const token = jwt.sign(
+        {
+            id: user.id,
+            email: user.email,
+            name: user.name
+        },
+        process.env.JWT_SECRET,
+        { expiresIn: "7d" }
+    );
+
+    return res.json({
+        success: true,
+        requiresOtp: false,
+        message: "Staff login successful!",
+        token,
+        user: {
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            role: user.role
+        }
+    });
+}
+
+        // Unverified accounts must complete signup verification first.
+        const purpose = user.email_verified ? "login" : "signup";
+
+        await sendUserOtp(user, purpose);
+
+        res.json({
+            success: true,
+            requiresOtp: true,
+            purpose,
+            email: user.email,
+            message: purpose === "signup"
+                ? "Please verify your email address first. A code has been sent."
+                : "Login verification code sent to your email."
+        });
+
+    } catch (error) {
+        console.error("Login error:", error);
+
+        if (error.message.includes("wait 60 seconds")) {
+            return res.status(429).json({ error: error.message });
+        }
+
+        res.status(500).json({
+            error: error.message || "Unable to login."
+        });
+    }
+});
+
+// =====================================
+// VERIFY OTP - ISSUE JWT AFTER SUCCESS
+// =====================================
+
+app.post("/api/auth/verify-otp", async (req, res) => {
+    try {
+        const { email, otp, purpose } = req.body || {};
+
+        if (
+            !email ||
+            typeof otp !== "string" ||
+            !/^\d{6}$/.test(otp) ||
+            !["signup", "login"].includes(purpose)
+        ) {
+            return res.status(400).json({
+                error: "Enter a valid six-digit verification code."
+            });
+        }
+
+        const normalizedEmail = email.trim().toLowerCase();
+
+        const userResult = await pool.query(
+            `SELECT id, name, email, role, email_verified
+             FROM users
+             WHERE email = $1`,
+            [normalizedEmail]
+        );
+
+        if (userResult.rows.length === 0) {
+            return res.status(404).json({
+                error: "Account not found."
+            });
+        }
+
+        const user = userResult.rows[0];
+
+        const otpResult = await pool.query(
+            `SELECT id, otp_hash, expires_at, attempts
+             FROM email_otps
+             WHERE user_id = $1
+               AND purpose = $2
+               AND consumed_at IS NULL
+             ORDER BY created_at DESC
+             LIMIT 1`,
+            [user.id, purpose]
+        );
+
+        if (otpResult.rows.length === 0) {
+            return res.status(400).json({
+                error: "No active verification code. Please request a new one."
+            });
+        }
+
+        const savedOtp = otpResult.rows[0];
+
+        if (Number(savedOtp.attempts) >= 5) {
+            return res.status(429).json({
+                error: "Too many incorrect attempts. Request a new code."
+            });
+        }
+
+        if (new Date(savedOtp.expires_at) < new Date()) {
+            return res.status(400).json({
+                error: "Your verification code has expired. Request a new one."
+            });
+        }
+
+        const submittedHash = Buffer.from(hashOtp(otp), "hex");
+        const storedHash = Buffer.from(savedOtp.otp_hash, "hex");
+
+        const matches =
+            submittedHash.length === storedHash.length &&
+            crypto.timingSafeEqual(submittedHash, storedHash);
+
+        if (!matches) {
+            await pool.query(
+                `UPDATE email_otps
+                 SET attempts = attempts + 1
+                 WHERE id = $1`,
+                [savedOtp.id]
+            );
+
+            return res.status(400).json({
+                error: "Incorrect verification code."
+            });
+        }
+
+        // Mark this code as used.
+        await pool.query(
+            `UPDATE email_otps
+             SET consumed_at = NOW()
+             WHERE id = $1 AND consumed_at IS NULL`,
+            [savedOtp.id]
+        );
+
+        // Complete email verification for new accounts.
+        if (purpose === "signup") {
+            await pool.query(
+                `UPDATE users
+                 SET email_verified = TRUE
+                 WHERE id = $1`,
+                [user.id]
+            );
         }
 
         const token = jwt.sign(
@@ -466,7 +734,10 @@ app.post("/api/auth/login", async (req, res) => {
         );
 
         res.json({
-            message: "Login successful!",
+            success: true,
+            message: purpose === "signup"
+                ? "Email verified and account created successfully!"
+                : "Login successful!",
             token,
             user: {
                 id: user.id,
@@ -477,15 +748,84 @@ app.post("/api/auth/login", async (req, res) => {
         });
 
     } catch (error) {
-        console.error("Login error:", error);
+        console.error("OTP verification error:", error);
 
         res.status(500).json({
-            error: "Unable to login."
+            error: "Unable to verify your code."
         });
     }
 });
 
+// =====================================
+// RESEND OTP
+// =====================================
+
+app.post("/api/auth/resend-otp", async (req, res) => {
+    try {
+        const { email, purpose } = req.body || {};
+
+        if (
+            typeof email !== "string" ||
+            !EMAIL_RE.test(email.trim()) ||
+            !["signup", "login"].includes(purpose)
+        ) {
+            return res.status(400).json({
+                error: "Invalid email or verification purpose."
+            });
+        }
+
+        const normalizedEmail = email.trim().toLowerCase();
+
+        const result = await pool.query(
+            `SELECT id, name, email, email_verified
+             FROM users
+             WHERE email = $1`,
+            [normalizedEmail]
+        );
+
+        if (result.rows.length === 0) {
+            return res.status(404).json({
+                error: "Account not found."
+            });
+        }
+
+        const user = result.rows[0];
+
+        if (purpose === "signup" && user.email_verified) {
+            return res.status(400).json({
+                error: "This email is already verified. Please log in."
+            });
+        }
+
+        if (purpose === "login" && !user.email_verified) {
+            return res.status(400).json({
+                error: "Please verify your email address first."
+            });
+        }
+
+        await sendUserOtp(user, purpose);
+
+        res.json({
+            success: true,
+            message: "A new verification code has been sent."
+        });
+
+    } catch (error) {
+        console.error("Resend OTP error:", error);
+
+        if (error.message.includes("wait 60 seconds")) {
+            return res.status(429).json({ error: error.message });
+        }
+
+        res.status(500).json({
+            error: error.message || "Unable to resend verification code."
+        });
+    }
+});
+
+// =====================================
 // VERIFY LOGGED-IN USER
+// =====================================
 
 app.get("/api/auth/me", async (req, res) => {
     try {
@@ -525,6 +865,7 @@ app.get("/api/auth/me", async (req, res) => {
         });
     }
 });
+
 
 // =====================================
 // MOVIE SHOWTIMES
