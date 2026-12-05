@@ -134,3 +134,67 @@
     position: static;
   }
 }
+
+/* exits */
+.seat-exits { 
+  display: flex;
+  justify-content: center;
+  gap:300px; 
+  margin-bottom: 20px; }
+
+.seat-exit {
+  padding: 6px 18px;
+   font-size: 12px; 
+   font-weight: 600; 
+   letter-spacing: 2px;
+  color: #fff;
+   background: #1a7f37;
+    border: 1px solid #3ddc84;
+    border-radius: 4px 4px 0 0; 
+    box-shadow: 0 0 10px rgba(61,220,132,.5);
+}
+
+/* screen at the bottom: flip the arc */
+.seat-screen { transform: scaleY(-1);
+   margin-top: 8px; }
+
+/* seat icon button */
+.seat-btn {
+  width: 40px;
+   height: 40px;
+    padding: 0;
+  background: none !important;
+   border: none !important;
+  --fill: #1f5a0a; --stroke: #c9a227; --txt: #cfd8c8;
+}
+.seat-svg { width: 100%;
+   height: 100%; }
+
+
+.seat-svg .part { fill: var(--fill);
+   stroke: var(--stroke); 
+   stroke-width: 1.2; }
+
+.seat-num { fill: var(--txt); 
+  font: 600 11px Arial, sans-serif; }
+
+
+.seat-btn.selected { --fill: #e0a82e;
+   --txt: #111; }
+
+.seat-btn.booked { --fill: #5a1a1a; --stroke: #8b3a3a; --txt: #999; cursor: not-allowed; }
+
+.seat-btn.restricted .part { fill: none; stroke: #666; stroke-dasharray: 3 2; }
+
+.seat-btn.restricted { --txt: #555; cursor: not-allowed; }
+
+
+/* wheelchair seats */
+.seat-btn.wheelchair { --fill: #0f2a40; --stroke: #6ec3ff; --txt: #6ec3ff; }
+
+.seat-btn.wheelchair.selected { --fill: #e0a82e; --stroke: #e0a82e; --txt: #111; }
+
+.seat-btn.wheelchair .wc-person { fill: none; stroke: var(--txt); stroke-width: 2; stroke-linecap: round; }
+.seat-btn.wheelchair .wc-person circle { fill: var(--txt); }
+
+.seat-btn.wheelchair .seat-num { font-size: 7px; }
