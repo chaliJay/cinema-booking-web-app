@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo  } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import "../css/seatReservation.css";
 import "../css/booking.css";
@@ -18,7 +18,8 @@ function buildSeats() {
   ROWS.forEach((row, r) => {
     for (let p = 0; p < SEATS_PER_ROW; p++) {
       const base = r * SEATS_PER_ROW;
-      let n = r % 2 === 0 ? base + p + 1 : base + SEATS_PER_ROW - p;
+      let n = r % 2 === 0 ? base + p + 1 : base + SEATS_PER_ROW 
+      - p;
       if (SKIP_13 && n >= 13) n += 1;
       seats.push({ id: `${row}-${p + 1}`, row, number: n });
     }
@@ -26,7 +27,67 @@ function buildSeats() {
   return seats;
 }
 
+function SeatIcon({ number }) {
+  return (
+    <svg className="seat-svg" viewBox="0 0 40 40">
+      <rect className="part" x="9" y="3" width="22" height="19" rx="5" />
+      <rect className="part" x="3" y="15" width="7" height="18" rx="3" />
+      <rect className="part" x="30" y="15" width="7" height="18" rx="3" />
+      <rect className="part" x="8" y="22" width="24" height="12" rx="4" />
+      <text className="seat-num" x="20" y="13" textAnchor="middle" dominantBaseline="middle">
+        {number}
+      </text>
+    </svg>
+  );
+}
+
+function WheelchairIcon({ number }) {
+  return (
+    <svg className="seat-svg" viewBox="0 0 40 40">
+      <rect className="part" x="2" y="2" width="36" height="36" rx="6" />
+      <g className="wc-person">
+        <circle cx="19" cy="9.5" r="1.8" />
+        <path d="M19 13 V21 H26 L28.5 27 M19 16.5 H25 M16 18.5 A6.5 6.5 0 1 0 24 26.5" />
+      </g>
+      <text className="seat-num" x="20" y="35" textAnchor="middle">{number}</text>
+    </svg>
+  );
+}
+
+
 const ALL_SEATS = buildSeats();
+
+// a "single seat" = one free seat with a taken seat (or the wall) on both sides
+
+function findLoneSeats(rowSeats, isTaken, countEdges) {
+  const lone = [];
+  rowSeats.forEach((seat, i) => {
+    if (isTaken(seat)) return;
+    const left = i === 0 ? countEdges : isTaken(rowSeats[i - 1]);
+    const right = i === rowSeats.length - 1 ? countEdges : isTaken(rowSeats[i + 1]);
+    if (left && right) lone.push(seat);
+  });
+  return lone;
+}
+
+function getSingleSeatWarnings({ booked, restricted, selected, countEdges = true }) {
+  if (selected.length === 0) return [];
+  const blocked = new Set([...booked, ...restricted]);
+
+  const lonersFor = (selection) => {
+    const out = [];
+    ROWS.forEach((row) => {
+      const rowSeats = ALL_SEATS.filter((s) => s.row === row);
+      const isTaken = (s) => blocked.has(s.id) || selection.has(s.id);
+      out.push(...findLoneSeats(rowSeats, isTaken, countEdges));
+    });
+    return out;
+  };
+
+  const before = new Set(lonersFor(new Set()).map((s) => s.id));
+  return lonersFor(new Set(selected)).filter((s) => !before.has(s.id));
+}
+
 
 export default function SeatReservation() {
   const { t } = useTranslation();
@@ -40,6 +101,15 @@ export default function SeatReservation() {
   const [modalOpen, setModalOpen] = useState(false);
   const [paying, setPaying] = useState(false);
   const [message, setMessage] = useState("");
+
+  const singleSeats = useMemo(
+  () => getSingleSeatWarnings({ booked, restricted, selected }),
+  [booked, restricted, selected]
+);
+
+const [hideWarn, setHideWarn] = useState(false);
+useEffect(() => setHideWarn(false), [singleSeats]); // show again when the selection changes
+
 
   const price = show?.price ?? 12;
   const total = selected.length * price;
@@ -166,39 +236,90 @@ const handlePayNow = async () => {
     <Header />
 
     <div className="seat-page">
-      <div className="seat-layout">
-        <div className="seat-main">
-          <div className="seat-screen"></div>
-          <p className="seat-screen-text">SCREEN SIDE</p>
+         
 
-          <div>
-            {ROWS.map((row) => (
-              <div className="seat-row" key={row}>
-                <span className="seat-row-label">{row}</span>
+      {singleSeats.length > 0 && !hideWarn && (
+        <div
+          role="alert"
+          style={{
+            position: "fixed",
+            top: 110,
+            left: "50%",
+            transform: "translateX(-50%)",
+            zIndex: 99999,
+            maxWidth: 460,
+            display: "flex",
+            gap: 12,
+            alignItems: "center",
+            padding: "12px 16px",
+            color: "#eaaf1b",
+            background: "#000000",
+            border: "1px solid #e63a0b",
+            borderRadius: 8,
+            boxShadow: "0 6px 24px rgba(0,0,0,.6)",
+            fontSize: 14,
+          }}
+        >
+          <span>
+            ⚠ This selection would leave{" "}
+            {singleSeats.length === 1 ? "a single empty seat" : "single empty seats"} (
+            {singleSeats.map((s) => `row ${s.row}, seat ${s.number}`).join("; ")}).
+            You can still continue.
+          </span>
+          <button
+            onClick={() => setHideWarn(true)}
+            style={{ background: "none", border: "none", color: "#dd4010", fontSize: 20, cursor: "pointer" }}
+          >
+            ×
+          </button>
+        </div>
+      )}
 
-                {ALL_SEATS.filter((s) => s.row === row).map((seat) => {
-                  const isBooked = booked.includes(seat.id);
-                  const isSelected = selected.includes(seat.id);
-                  const isRestricted = restricted.includes(seat.id);
-                  return (
-                    <button
-                      key={seat.id}
-                      disabled={isBooked || isRestricted}
-                      title={isRestricted ? "Admin only" : ""}
-                      className={`seat-btn ${isSelected ? "selected" : ""} ${
-                        isBooked ? "booked" : ""
-                      } ${isRestricted ? "restricted" : ""}`}
-                      onClick={() => toggleSeat(seat.id)}
-                    >
-                      {seat.number}
-                    </button>
-                  );
-                })}
-              </div>
-            ))}
-          </div>
+         <div className="seat-layout">
+       <div className="seat-main">
+  {/* two exit doors at the back */}
+  <div className="seat-exits">
+    <div className="seat-exit">EXIT</div>
+    <div className="seat-exit">EXIT</div>
+  </div>
 
-          <p className="seat-info">
+  <div>
+    {[...ROWS].reverse().map((row) => (   // Row 1 nearest the screen
+      <div className="seat-row" key={row}>
+        <span className="seat-row-label">{row}</span>
+
+        {ALL_SEATS.filter((s) => s.row === row).map((seat) => {
+          const isBooked = booked.includes(seat.id);
+          const isSelected = selected.includes(seat.id);
+          const isRestricted = restricted.includes(seat.id);
+          const isWheelchair = seat.row === "1" && [2, 3, 4].includes(seat.number);
+          return (
+            <button
+              key={seat.id}
+              disabled={isBooked || isRestricted}
+              title={isRestricted ? "Admin only" : isWheelchair ? "Wheelchair space" : ""}
+              className={`seat-btn ${isSelected ? "selected" : ""} ${
+                isBooked ? "booked" : ""
+              } ${isRestricted ? "restricted" : ""} ${isWheelchair ? "wheelchair" : ""}`}
+              onClick={() => toggleSeat(seat.id)}
+            >
+              {isWheelchair ? (
+                <WheelchairIcon number={seat.number} />
+              ) : (
+                <SeatIcon number={seat.number} />
+              )}
+            </button>
+          );
+        })}
+      </div>
+    ))}
+  </div>
+
+  {/* screen moved to the bottom */}
+  <p className="seat-screen-text">SCREEN SIDE</p>
+  <div className="seat-screen"></div>
+
+<p className="seat-info">
             Selected: {selected.length ? selected.length + " seat(s)" : "none"}
           </p>
 
