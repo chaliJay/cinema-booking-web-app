@@ -7,25 +7,42 @@ import Footer from "./Footer.jsx";
 import API_URL from "../config.js";
 import { useTranslation } from "react-i18next";
 
-const ROWS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"];
-const SEATS_PER_ROW = 10;
-const SKIP_13 = true;
 const MAX_SEATS = 6;
 const MAX_TICKETS = 6;
+const ROOMS = {
+  100: { rows: 10, perRow: 10 },
+  200: { rows: 20, perRow: 10 },
+};
 
-function buildSeats() {
+// row labels skip 13 (1..12, 14, 15...)
+function buildRowLabels(count) {
+  const labels = [];
+  for (let n = 1; labels.length < count; n++) {
+    if (n !== 13) labels.push(String(n));
+  }
+  return labels;
+}
+
+// snake numbering (row 1 left to right, row 2 right to left...), seat number 13 skipped
+function buildSeats(rowLabels, perRow) {
   const seats = [];
-  ROWS.forEach((row, r) => {
-    for (let p = 0; p < SEATS_PER_ROW; p++) {
-      const base = r * SEATS_PER_ROW;
-      let n = r % 2 === 0 ? base + p + 1 : base + SEATS_PER_ROW 
-      - p;
-      if (SKIP_13 && n >= 13) n += 1;
+  rowLabels.forEach((row, r) => {
+    for (let p = 0; p < perRow; p++) {
+      const base = r * perRow;
+      let n = r % 2 === 0 ? base + p + 1 : base + perRow - p;
+      if (n >= 13) n += 1;
       seats.push({ id: `${row}-${p + 1}`, row, number: n });
     }
   });
   return seats;
 }
+
+const SEAT_MAPS = Object.fromEntries(
+  Object.entries(ROOMS).map(([size, { rows, perRow }]) => {
+    const rowLabels = buildRowLabels(rows);
+    return [size, { ROWS: rowLabels, ALL_SEATS: buildSeats(rowLabels, perRow) }];
+  })
+);
 
 function SeatIcon({ number }) {
   return (
@@ -54,9 +71,6 @@ function WheelchairIcon({ number }) {
   );
 }
 
-
-const ALL_SEATS = buildSeats();
-
 // a "single seat" = one free seat with a taken seat (or the wall) on both sides
 
 function findLoneSeats(rowSeats, isTaken, countEdges) {
@@ -70,14 +84,14 @@ function findLoneSeats(rowSeats, isTaken, countEdges) {
   return lone;
 }
 
-function getSingleSeatWarnings({ booked, restricted, selected, countEdges = true }) {
+function getSingleSeatWarnings({ rows, allSeats, booked, restricted, selected, countEdges = true }) {
   if (selected.length === 0) return [];
   const blocked = new Set([...booked, ...restricted]);
 
   const lonersFor = (selection) => {
     const out = [];
-    ROWS.forEach((row) => {
-      const rowSeats = ALL_SEATS.filter((s) => s.row === row);
+    rows.forEach((row) => {
+      const rowSeats = allSeats.filter((s) => s.row === row);
       const isTaken = (s) => blocked.has(s.id) || selection.has(s.id);
       out.push(...findLoneSeats(rowSeats, isTaken, countEdges));
     });
@@ -97,15 +111,28 @@ export default function SeatReservation() {
 
   const [selected, setSelected] = useState([]); // clicked, not saved yet
   const [booked, setBooked] = useState([]);     // saved in the database
-  const [restricted, setRestricted] = useState([]); 
+  const [restrictedApi, setRestricted] = useState([]); 
   const [modalOpen, setModalOpen] = useState(false);
   const [paying, setPaying] = useState(false);
   const [message, setMessage] = useState("");
 
+  const roomSize = Number(show?.room_seats) === 200 ? 200 : 100;
+  const { ROWS, ALL_SEATS } = SEAT_MAPS[roomSize];
+
+  const restricted = useMemo(
+    () => [
+      ...new Set([
+        ...restrictedApi,
+        ...ALL_SEATS.filter((s) => s.number === 1).map((s) => s.id),
+      ]),
+    ],
+    [restrictedApi, ALL_SEATS]
+  );
+
   const singleSeats = useMemo(
-  () => getSingleSeatWarnings({ booked, restricted, selected }),
-  [booked, restricted, selected]
-);
+    () => getSingleSeatWarnings({ rows: ROWS, allSeats: ALL_SEATS, booked, restricted, selected }),
+    [ROWS, ALL_SEATS, booked, restricted, selected]
+  );
 
 const [hideWarn, setHideWarn] = useState(false);
 useEffect(() => setHideWarn(false), [singleSeats]); // show again when the selection changes
@@ -277,13 +304,15 @@ const handlePayNow = async () => {
 
          <div className="seat-layout">
        <div className="seat-main">
-  {/* two exit doors at the back */}
-  <div className="seat-exits">
-    <div className="seat-exit">EXIT</div>
-    <div className="seat-exit">EXIT</div>
-  </div>
 
-  <div>
+  <div className="seat-grid">
+    <div className="seat-row seat-exits-row">
+      <span className="seat-row-label"></span>
+      <div className="seat-exits">
+        <div className="seat-exit">EXIT</div>
+        <div className="seat-exit">EXIT</div>
+      </div>
+    </div>
     {[...ROWS].reverse().map((row) => (   // Row 1 nearest the screen
       <div className="seat-row" key={row}>
         <span className="seat-row-label">{row}</span>

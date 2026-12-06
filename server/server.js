@@ -14,7 +14,7 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 const API_URL =
-    "https://cinema-booking-web-app-server-rio-cinema-web-app.2.rahtiapp.fi";
+ "https://cinema-booking-web-app-server-rio-cinema-web-app.2.rahtiapp.fi";
     
 // For local development.
 //const API_URL = "http://localhost:5000";
@@ -879,14 +879,15 @@ app.get("/api/movies/:movieId/shows", async (req, res) => {
                     to_char(sh.start_at, 'HH24:MI') AS time,
                     to_char(sh.start_at, 'Dy DD Mon') AS day,
                     th.id AS theater_id,
-                    th.name AS theater_name
+                    th.name AS theater_name,
+                    r.capacity AS room_seats,
+                    r.name AS room_name
              FROM shows sh
              JOIN rooms r ON r.id = sh.room_id
              JOIN theaters th ON th.id = r.theater_id
              WHERE sh.movie_id = $1
                AND sh.status = 'scheduled'
                AND sh.start_at > now()
-               AND r.capacity = 100
              ORDER BY th.name, sh.start_at`,
             [req.params.movieId]
         );
@@ -912,7 +913,9 @@ app.get("/api/movies/:movieId/shows", async (req, res) => {
                 id: row.show_id,
                 day: row.day,
                 time: row.time,
-                price: Number(row.base_price)
+                price: Number(row.base_price),
+                room_seats: row.room_seats,
+                room_name: row.room_name
             });
         }
 
