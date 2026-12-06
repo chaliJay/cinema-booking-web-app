@@ -6,6 +6,7 @@ import Header from "./Header.jsx";
 import Footer from "./Footer.jsx";
 import API_URL from "../config.js";
 import { useTranslation } from "react-i18next";
+import CheckoutSteps from "./CheckoutSteps.jsx";
 
 const MAX_SEATS = 6;
 const MAX_TICKETS = 6;
@@ -134,6 +135,22 @@ export default function SeatReservation() {
     [ROWS, ALL_SEATS, booked, restricted, selected]
   );
 
+  const selectedSeats = ALL_SEATS.filter((s) => selected.includes(s.id)).map((s) => ({
+  row: s.row,
+  number: s.number,
+}));
+
+// restore the seats when the customer comes back from a later step
+useEffect(() => {
+  if (state?.seats?.length) {
+    setSelected(
+      state.seats
+        .map((st) => ALL_SEATS.find((s) => s.row === st.row && s.number === st.number)?.id)
+        .filter(Boolean)
+    );
+  }
+}, []);
+
 const [hideWarn, setHideWarn] = useState(false);
 useEffect(() => setHideWarn(false), [singleSeats]); // show again when the selection changes
 
@@ -175,6 +192,11 @@ useEffect(() => setHideWarn(false), [singleSeats]); // show again when the selec
   if (!show) {
     return (
       <div className="seat-page">
+        <CheckoutSteps
+          current={0}
+          maxStep={selected.length > 0 ? 1 : 0}
+          flow={{ movie, theater, show, seats: selectedSeats }}
+        />
         <h2>No show selected</h2>
         <button className="seat-confirm-btn" onClick={() => navigate("/movies")}>
           Choose a movie
@@ -191,6 +213,16 @@ useEffect(() => setHideWarn(false), [singleSeats]); // show again when the selec
       return next.length > MAX_SEATS ? next.slice(1) : next; // drop the oldest
     });
   };
+
+  const goToTickets = () => {
+    if (selected.length === 0) return;
+    const seats = ALL_SEATS.filter((s) => selected.includes(s.id)).map((s) => ({
+      row: s.row,
+      number: s.number,
+    }));
+    navigate("/tickets", { state: { movie, theater, show, seats } });
+  };
+
 
   const openModal = () => {
     if (selected.length === 0) return;
@@ -354,7 +386,7 @@ const handlePayNow = async () => {
 
           <button
             className="seat-confirm-btn"
-            onClick={openModal}
+            onClick={goToTickets}
             disabled={selected.length === 0}
           >
             Confirm Booking

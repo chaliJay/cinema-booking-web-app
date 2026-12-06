@@ -10,11 +10,11 @@ const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
 const { Resend } = require("resend");
 
+
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-const API_URL =
- "https://cinema-booking-web-app-server-rio-cinema-web-app.2.rahtiapp.fi";
+const API_URL ="https://cinema-booking-web-app-server-rio-cinema-web-app.2.rahtiapp.fi";
     
 // For local development.
 //const API_URL = "http://localhost:5000";
@@ -300,6 +300,11 @@ app.get("/api/verify-session", async (req, res) => {
       });
     }
 
+    const alreadyPaid = await pool.query(
+    "SELECT 1 FROM payments WHERE provider_ref = $1 AND status = 'paid'",
+    [session.id]
+    );
+
     // Save the successful payment. Re-verifying the same session
     // updates the existing record instead of inserting a duplicate.
     await pool.query(
@@ -316,6 +321,16 @@ app.get("/api/verify-session", async (req, res) => {
         session.id
       ]
     );
+
+    if (alreadyPaid.rows.length === 0) {
+        await pool.query(
+            `UPDATE users
+            SET paid_ticket_count = paid_ticket_count +
+                (SELECT COUNT(*) FROM tickets WHERE booking_id = $1)
+            WHERE id = (SELECT user_id FROM bookings WHERE id = $1)`,
+            [bookingId]
+        );
+        }
 
     res.json({
       paid: true,
@@ -983,6 +998,54 @@ async function getUserFromRequest(req) {
 }
 
 // =====================================
+// PRICING + RESERVATION HELPERS
+// =====================================
+
+const RESERVE_CUTOFF_HOURS = 2;   // no reservations if the show starts sooner than this
+const PAY_BY_HOURS_BEFORE = 1;    // reservations must be paid this long before the show
+
+function reservationInfo(startAt) {
+  const start = new Date(startAt);
+  const canReserve = start.getTime() - Date.now() > RESERVE_CUTOFF_HOURS * 3600 * 1000;
+  const payBy = new Date(start.getTime() - PAY_BY_HOURS_BEFORE * 3600 * 1000);
+  return { canReserve, payBy };
+}
+
+async function getPricingContext(db, showId, user) {
+  const s = await db.query(
+    `SELECT sh.base_price,
+            sh.start_at,
+            (sh.start_at = (
+              SELECT MIN(x.start_at)
+              FROM shows x
+              JOIN rooms rx ON rx.id = x.room_id
+              WHERE x.movie_id = sh.movie_id
+                AND rx.theater_id = r.theater_id
+                AND x.status <> 'cancelled'
+            )) AS is_first_showing
+     FROM shows sh
+     JOIN rooms r ON r.id = sh.room_id
+     WHERE sh.id = $1`,
+    [showId]
+  );
+  if (s.rows.length === 0) return null;
+
+  let paid = 0;
+  if (user) {
+    const u = await db.query("SELECT paid_ticket_count FROM users WHERE id = $1", [user.id]);
+    paid = u.rows[0]?.paid_ticket_count ?? 0;
+  }
+
+  return {
+    basePrice: Number(s.rows[0].base_price),
+    isFirstShowing: s.rows[0].is_first_showing,
+    startAt: s.rows[0].start_at,
+    paidTicketCount: paid,
+    isRegistered: !!user,
+  };
+}
+
+// =====================================
 // CASHIER AUTHORIZATION
 // =====================================
 
@@ -1400,64 +1463,85 @@ app.get("/api/shows/:showId/booked-seats", async (req, res) => {
 });
 
 // =====================================
+// PRICE QUOTE
+// =====================================
+
+app.post("/api/bookings/quote", async (req, res) => {
+  try {
+    const { showId, ticketTypes } = req.body || {};
+
+    if (
+      !Number.isInteger(Number(showId)) ||
+      !Array.isArray(ticketTypes) ||
+      ticketTypes.length < 1 ||
+      ticketTypes.length > 6 ||
+      !ticketTypes.every((t) => ["adult", "child"].includes(t))
+    ) {
+      return res.status(400).json({ error: "Invalid ticket data" });
+    }
+
+    const user = await getUserFromRequest(req);
+    const ctx = await getPricingContext(pool, Number(showId), user);
+    if (!ctx) return res.status(404).json({ error: "Show not found" });
+
+    const { canReserve, payBy } = reservationInfo(ctx.startAt);
+
+    res.json({
+      ...priceTickets({ ...ctx, ticketTypes }),
+      isFirstShowing: ctx.isFirstShowing,
+      isRegistered: ctx.isRegistered,
+      canReserve,
+      payBy,
+    });
+  } catch (err) {
+    console.error("Quote error:", err);
+    res.status(500).json({ error: "Could not calculate prices" });
+  }
+});
+
+// =====================================
 // CREATE BOOKING
 // =====================================
 
 app.post("/api/bookings", async (req, res) => {
     const { showId, seats, email } = req.body || {};
+    const mode = req.body?.mode === "reserve" ? "reserve" : "buy";
 
     if (!Number.isInteger(showId)) {
-        return res.status(400).json({
-            error: "Invalid show id"
-        });
+        return res.status(400).json({ error: "Invalid show id" });
     }
 
-    if (
-        !Array.isArray(seats) ||
-        seats.length < 1 ||
-        seats.length > 6
-    ) {
-        return res.status(400).json({
-            error: "Select 1 to 6 seats"
-        });
+    if (!Array.isArray(seats) || seats.length < 1 || seats.length > 6) {
+        return res.status(400).json({ error: "Select 1 to 6 seats" });
     }
 
-    if (
-        !seats.every(
-            (seat) =>
-                seat &&
-                seat.row !== undefined &&
-                seat.number !== undefined
-        )
-    ) {
-        return res.status(400).json({
-            error: "Invalid seat data"
-        });
+    if (!seats.every((seat) => seat && seat.row !== undefined && seat.number !== undefined)) {
+        return res.status(400).json({ error: "Invalid seat data" });
     }
 
-    const keys = seats.map(
-        (seat) => `${seat.row}-${seat.number}`
-    );
-
+    const keys = seats.map((seat) => `${seat.row}-${seat.number}`);
     if (new Set(keys).size !== keys.length) {
-        return res.status(400).json({
-            error: "Duplicate seats"
-        });
+        return res.status(400).json({ error: "Duplicate seats" });
     }
+
+    // one ticket type per seat, in the same order as the seats
+    const ticketTypes = seats.map((s) => (s.ticketType === "child" ? "child" : "adult"));
 
     const user = await getUserFromRequest(req);
     const isAdmin = user?.role === "admin";
 
-    const guestEmail =
-        typeof email === "string" && EMAIL_RE.test(email)
-            ? email.trim().toLowerCase()
-            : "guest@example.com";
+    const emailOk = typeof email === "string" && EMAIL_RE.test(email.trim());
+    const guestEmail = emailOk ? email.trim().toLowerCase() : "guest@example.com";
+
+    if (mode === "reserve" && !user && !emailOk) {
+        return res.status(400).json({ error: "A valid email is required for a reservation." });
+    }
 
     const db = await pool.connect();
 
     try {
         const showResult = await db.query(
-            `SELECT room_id, base_price
+            `SELECT room_id
              FROM shows
              WHERE id = $1
                AND status = 'scheduled'
@@ -1466,59 +1550,64 @@ app.post("/api/bookings", async (req, res) => {
         );
 
         if (showResult.rows.length === 0) {
-            return res.status(404).json({
-                error: "Show not found or already started"
-            });
+            return res.status(404).json({ error: "Show not found or already started" });
         }
 
-        const { room_id, base_price } = showResult.rows[0];
+        const { room_id } = showResult.rows[0];
 
         const seatIds = [];
-
         for (const seat of seats) {
             const found = await db.query(
                 `SELECT id, is_owner_seat
                  FROM seats
-                 WHERE room_id = $1
-                   AND row_label = $2
-                   AND seat_label = $3`,
-                [
-                    room_id,
-                    String(seat.row),
-                    String(seat.number)
-                ]
+                 WHERE room_id = $1 AND row_label = $2 AND seat_label = $3`,
+                [room_id, String(seat.row), String(seat.number)]
             );
 
             if (found.rowCount === 0) {
-                return res.status(400).json({
-                    error: "Seat does not exist in this room"
-                });
+                return res.status(400).json({ error: "Seat does not exist in this room" });
             }
-
             if (found.rows[0].is_owner_seat && !isAdmin) {
-                return res.status(403).json({
-                    error: "This seat can only be booked by an admin"
-                });
+                return res.status(403).json({ error: "This seat can only be booked by an admin" });
             }
-
             seatIds.push(found.rows[0].id);
         }
 
-        const total = Number(base_price) * seatIds.length;
+        // server-side price: first-showing surcharge, child and 10th-ticket discounts
+        const ctx = await getPricingContext(db, showId, user);
+        const priced = priceTickets({ ...ctx, ticketTypes });
+        const total = priced.total;
+
+        // buy = confirmed now (paid on Stripe), reserve = held until pay_by
+        let status = "confirmed";
+        let payBy = null;
+
+        if (mode === "reserve") {
+            const info = reservationInfo(ctx.startAt);
+            if (!info.canReserve) {
+                return res.status(400).json({
+                    error: "Ticket reservations are no longer possible for this screening."
+                });
+            }
+            status = "held";
+            payBy = info.payBy;
+        }
 
         await db.query("BEGIN");
 
         try {
             const booking = await db.query(
                 `INSERT INTO bookings
-                    (show_id, user_id, guest_email, status, total_price)
-                 VALUES ($1, $2, $3, 'confirmed', $4)
+                    (show_id, user_id, guest_email, status, total_price, pay_by, hold_expires_at)
+                 VALUES ($1, $2, $3, $4, $5, $6, $6)
                  RETURNING id`,
                 [
                     showId,
                     user ? user.id : null,
                     user ? null : guestEmail,
-                    total.toFixed(2)
+                    status,
+                    total.toFixed(2),
+                    payBy
                 ]
             );
 
@@ -1526,23 +1615,23 @@ app.post("/api/bookings", async (req, res) => {
 
             await db.query(
                 `INSERT INTO tickets
-                    (booking_id, show_id, seat_id, ticket_type, price)
-                 SELECT $1, $2, unnest($3::int[]), 'adult', $4`,
+                    (booking_id, show_id, seat_id, ticket_type, discount_type, price)
+                 SELECT $1, $2,
+                        unnest($3::int[]), unnest($4::text[]),
+                        unnest($5::text[]), unnest($6::numeric[])`,
                 [
                     bookingId,
                     showId,
                     seatIds,
-                    base_price
+                    priced.items.map((i) => i.ticketType),
+                    priced.items.map((i) => i.discountType),
+                    priced.items.map((i) => i.price)
                 ]
             );
 
             await db.query("COMMIT");
 
-            res.status(201).json({
-                ok: true,
-                bookingId,
-                total
-            });
+            res.status(201).json({ ok: true, bookingId, total, payBy });
 
         } catch (err) {
             await db.query("ROLLBACK");
@@ -1552,21 +1641,78 @@ app.post("/api/bookings", async (req, res) => {
                     error: "Someone just took one of these seats. Pick again."
                 });
             }
-
             throw err;
         }
 
     } catch (err) {
         console.error("Booking error:", err);
-
-        res.status(500).json({
-            error: "Unable to book seats"
-        });
+        res.status(500).json({ error: "Unable to book seats" });
 
     } finally {
         db.release();
     }
 });
+
+// every minute: release reservations that were not paid in time
+setInterval(async () => {
+  try {
+    await pool.query(
+      `DELETE FROM tickets
+       WHERE booking_id IN (
+         SELECT id FROM bookings WHERE status = 'held' AND pay_by < NOW()
+       )`
+    );
+    await pool.query(
+      `UPDATE bookings SET status = 'cancelled'
+       WHERE status = 'held' AND pay_by < NOW()`
+    );
+  } catch (err) {
+    console.error("Reservation cleanup error:", err);
+  }
+}, 60 * 1000);
+
+// =====================================
+// TICKET PRICING RULES
+// =====================================
+
+const FIRST_SHOWING_SURCHARGE = 2.0; // EUR added to every ticket of a first showing
+const CHILD_DISCOUNT = 0.5;          // 50 % off for children under 12
+const LOYALTY_DISCOUNT = 0.5;        // 50 % off every 10th ticket (registered customers)
+const LOYALTY_EVERY = 10;
+
+const toCents = (eur) => Math.round(Number(eur) * 100);
+
+function priceTickets({ basePrice, isFirstShowing, ticketTypes, paidTicketCount = 0, isRegistered }) {
+  const surchargeCents = isFirstShowing ? toCents(FIRST_SHOWING_SURCHARGE) : 0;
+  const unitCents = toCents(basePrice) + surchargeCents;
+
+  const items = ticketTypes.map((type, i) => {
+    const childRate = type === "child" ? CHILD_DISCOUNT : 0;
+    const isTenth = isRegistered && (paidTicketCount + i + 1) % LOYALTY_EVERY === 0;
+    const loyaltyRate = isTenth ? LOYALTY_DISCOUNT : 0;
+
+    const rate = Math.max(childRate, loyaltyRate);
+    const discountType = rate === 0 ? null : childRate >= loyaltyRate ? "child" : "loyalty_10th";
+    const priceCents = Math.round(unitCents * (1 - rate));
+
+    return {
+      ticketType: type,
+      discountType,
+      basePrice: Number(basePrice),
+      surcharge: surchargeCents / 100,
+      price: priceCents / 100,
+    };
+  });
+
+  const totalCents = items.reduce((sum, it) => sum + Math.round(it.price * 100), 0);
+
+  const typePrices = {
+    adult: unitCents / 100,
+    child: Math.round(unitCents * (1 - CHILD_DISCOUNT)) / 100,
+  };
+
+  return { items, total: totalCents / 100, typePrices };
+}
 
 require("./adminRoutes")(app, pool, getUserFromRequest);
 

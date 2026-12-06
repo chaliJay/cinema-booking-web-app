@@ -1,0 +1,50 @@
+/* src/css/checkoutSteps.css  (gold / red / black) */
+.cs-wrap {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto 28px;
+  font-family: Arial, sans-serif;
+}
+
+.cs-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  padding: 6px 14px 6px 10px;
+  color: #fff;
+  background: #1a1a1a;
+  border: 1px solid #e0a82e;
+  border-radius: 30px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.cs-back:hover { background: #c81111; border-color: #c81111; }
+
+.cs-head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: #e0a82e;
+}
+
+.cs-steps { display: flex; gap: 6px; }
+
+.cs-step {
+  flex: 1;
+  padding: 10px 0 0;
+  color: #777;
+  background: none;
+  border: none;
+  border-top: 3px solid #2b2b2b;
+  font-size: 12px;
+  cursor: default;
+}
+.cs-step.done   { color: #fff; border-top-color: #c81111; cursor: pointer; }
+.cs-step.active { color: #e0a82e; border-top-color: #e0a82e; font-weight: 700; }
+.cs-step.open   { color: #ccc; border-top-color: #6b5320; cursor: pointer; }
+.cs-step.locked { color: #555; }
+.cs-step.done:hover, .cs-step.open:hover { color: #e0a82e; }

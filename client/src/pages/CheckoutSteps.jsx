@@ -1,0 +1,62 @@
+import { useNavigate } from "react-router-dom";
+import "../css/checkoutSteps.css";
+
+const STEPS = [
+  { label: "Seats", path: "/seats" },
+  { label: "Tickets", path: "/tickets" },
+  { label: "Review", path: "/summary" },
+  { label: "Pay", path: null }, // payment happens on Stripe, so it is not a link
+];
+
+/**
+ * current : index of the page we are on (0 Seats, 1 Tickets, 2 Review)
+ * maxStep : furthest step the customer may jump to from this page
+ * flow    : data the next pages need ({ movie, theater, show, seats, counts, mode })
+ */
+export default function CheckoutSteps({ current, maxStep, flow }) {
+  const navigate = useNavigate();
+
+  const go = (i) => {
+    const step = STEPS[i];
+    if (!step.path || i === current || i > maxStep) return;
+    navigate(step.path, { state: flow });
+  };
+
+  const goBack = () => {
+    if (current === 0) return navigate(-1);
+    navigate(STEPS[current - 1].path, { state: flow });
+  };
+
+  return (
+    <div className="cs-wrap">
+      <button className="cs-back" onClick={goBack} aria-label="Back">
+        ‹ <span>Back</span>
+      </button>
+
+      <div className="cs-head">
+        <span>
+          STEP {current + 1} / {STEPS.length}
+        </span>
+        <span>NEXT: {STEPS[current + 1]?.label.toUpperCase()}</span>
+      </div>
+
+      <nav className="cs-steps" aria-label="Booking steps">
+        {STEPS.map((step, i) => {
+          const state =
+            i < current ? "done" : i === current ? "active" : i <= maxStep ? "open" : "locked";
+          const clickable = step.path && i !== current && i <= maxStep;
+          return (
+            <button
+              key={step.label}
+              className={`cs-step ${state}`}
+              onClick={() => go(i)}
+              disabled={!clickable}
+            >
+              {step.label}
+            </button>
+          );
+        })}
+      </nav>
+    </div>
+  );
+}
