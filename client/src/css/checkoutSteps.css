@@ -48,3 +48,54 @@
 .cs-step.open   { color: #ccc; border-top-color: #6b5320; cursor: pointer; }
 .cs-step.locked { color: #555; }
 .cs-step.done:hover, .cs-step.open:hover { color: #e0a82e; }
+
+/* 15-minute countdown */
+.cs-timer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  padding: 8px 14px;
+  font-size: 13px;
+  color: #ddd;
+  background: #151515;
+  border: 1px solid #6b5320;
+  border-radius: 6px;
+}
+.cs-timer strong { font-size: 18px; font-variant-numeric: tabular-nums; color: #e0a82e; }
+.cs-timer.low { border-color: #c81111; }
+.cs-timer.low strong { color: #ff4b4b; animation: cs-blink 1s infinite; }
+@keyframes cs-blink { 50% { opacity: 0.4; } }
+
+.cs-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.85);
+}
+.cs-modal {
+  width: 100%;
+  max-width: 420px;
+  padding: 32px 28px;
+  text-align: center;
+  color: #fff;
+  background: #151515;
+  border: 1px solid #e0a82e;
+  border-top: 4px solid #c81111;
+  border-radius: 8px;
+}
+.cs-modal h2 { margin: 0 0 12px; color: #e0a82e; }
+.cs-modal p { margin: 0 0 22px; color: #ccc; line-height: 1.5; }
+.cs-modal button {
+  padding: 12px 36px;
+  color: #fff;
+  background: #c81111;
+  border: 1px solid #e0a82e;
+  border-radius: 30px;
+  font-weight: 700;
+  cursor: pointer;
+}

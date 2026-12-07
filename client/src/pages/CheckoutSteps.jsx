@@ -1,4 +1,6 @@
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { getDeadline, startTimer, clearTimer } from "../checkoutTimer.js";
 import "../css/checkoutSteps.css";
 
 const STEPS = [
@@ -15,6 +17,35 @@ const STEPS = [
  */
 export default function CheckoutSteps({ current, maxStep, flow }) {
   const navigate = useNavigate();
+  const showId = flow?.show?.id;
+
+  // the 15 minutes start as soon as at least one seat is selected
+  const hasSelection = current >= 1 || maxStep >= 1;
+
+  const [deadline, setDeadline] = useState(() => getDeadline(showId));
+  const [left, setLeft] = useState(() => {
+    const d = getDeadline(showId);
+    return d ? d - Date.now() : null;
+  });
+
+  useEffect(() => {
+    if (hasSelection && showId) setDeadline(startTimer(showId));
+  }, [hasSelection, showId]);
+
+  useEffect(() => {
+    if (!deadline) return;
+    const tick = () => setLeft(deadline - Date.now());
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, [deadline]);
+
+  const expired = deadline != null && left != null && left <= 0;
+
+  const startAgain = () => {
+    clearTimer();
+    navigate(BOOKING_PAGE, { replace: true });
+  };
 
   const go = (i) => {
     const step = STEPS[i];
@@ -32,6 +63,13 @@ export default function CheckoutSteps({ current, maxStep, flow }) {
       <button className="cs-back" onClick={goBack} aria-label="Back">
         ‹ <span>Back</span>
       </button>
+
+            {deadline && !expired && left != null && (
+        <div className={`cs-timer ${left < 60000 ? "low" : ""}`} role="timer">
+          <span>Time left to complete your booking</span>
+          <strong>{mmss(left)}</strong>
+        </div>
+      )}
 
       <div className="cs-head">
         <span>
@@ -57,6 +95,19 @@ export default function CheckoutSteps({ current, maxStep, flow }) {
           );
         })}
       </nav>
+
+       {expired && (
+        <div className="cs-overlay" role="alertdialog" aria-modal="true">
+          <div className="cs-modal">
+            <h2>Your time is over</h2>
+            <p>
+              Your 15-minute booking session has ended and the seats were released. Please start
+              booking your tickets again.
+            </p>
+            <button onClick={startAgain}>Start booking tickets</button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
