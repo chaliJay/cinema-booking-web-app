@@ -1,14 +1,13 @@
+
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import API_URL from "../config.js";
-import { useTranslation } from "react-i18next";
 import Footer from "./Footer.jsx";
-
+import "../css/auth.css";
 
 export default function Success() {
   const [status, setStatus] = useState("Verifying your payment...");
   const [details, setDetails] = useState(null);
-   const { t } = useTranslation();
 
   useEffect(() => {
     async function verifyPayment() {
@@ -44,33 +43,65 @@ export default function Success() {
   }, []);
 
   return (
-    <section style={{ textAlign: "center", padding: "80px 20px" }}>
-      <h1 style={{ color: "green" }}>✓ Payment Successful!</h1>
+    <>
+      <div className="success-page">
+        <div className="success-card">
 
-      <h2>Thank you for booking with Rio Cinema!</h2>
+          <div className="success-icon">
+            {details ? "✓" : "🎬"}
+          </div>
 
-      <p id="paymentStatus">{status}</p>
+          <p className="success-eyebrow">RIO CINEMA EXPERIENCE</p>
 
-      <div id="bookingDetails">
-        {details && (
-          <>
-            <h3>Booking Details</h3>
-            <p>Movie: {details.movie}</p>
-            <p>Amount paid: €{(details.amount / 100).toFixed(2)}</p>
-            <p>Payment status: Paid</p>
-          </>
-        )}
+          <h1>
+            {details ? "Payment Successful!" : "Thank You"}
+          </h1>
+
+          <p className="success-subtitle">
+            {details
+              ? "Your movie experience is officially booked."
+              : "We're checking your payment. Please wait."}
+          </p>
+
+          <div className="success-divider"></div>
+
+          <p className="success-status">{status}</p>
+
+          {details && (
+            <div className="success-details">
+              <h2>Booking Confirmation</h2>
+
+              <div className="success-detail-row">
+                <span>Movie</span>
+                <strong>{details.movie}</strong>
+              </div>
+
+              <div className="success-detail-row">
+                <span>Amount Paid</span>
+                <strong>
+                  €{(details.amount / 100).toFixed(2)}
+                </strong>
+              </div>
+
+              <div className="success-detail-row">
+                <span>Payment Status</span>
+                <strong className="success-paid">PAID ✓</strong>
+              </div>
+            </div>
+          )}
+
+          <Link to="/movies" className="success-primary-btn">
+            Book More Movies
+          </Link>
+
+          <Link to="/" className="success-home-link">
+            Return to Home
+          </Link>
+
+        </div>
       </div>
 
-      <br />
-
-      <Link to="/movies">
-        <button>Book More Movies</button>
-      </Link>
-
-      <br /><br />
-
-      <Link to="/">Return to Home</Link>
-    </section>
+      <Footer />
+    </>
   );
 }

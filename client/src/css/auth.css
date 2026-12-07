@@ -1,84 +1,443 @@
 
+/* =========================================
+   RIO CINEMA - PREMIUM AUTHENTICATION UI
+========================================= */
+
 .auth-page {
-  min-height: 85vh;
+  min-height: 78vh;
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 40px 20px;
-  background: linear-gradient(120deg, #171717, #383838);
+  padding: 75px 20px;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 15% 20%, rgba(232, 189, 112, 0.10), transparent 40%),
+    radial-gradient(ellipse at 85% 80%, rgba(232, 189, 112, 0.07), transparent 40%),
+    #090909;
+  box-sizing: border-box;
 }
 
+/* Subtle cinematic light */
+.auth-page::before {
+  content: "";
+  position: absolute;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  background: rgba(232, 189, 112, 0.06);
+  filter: blur(100px);
+  top: -180px;
+  left: -150px;
+  pointer-events: none;
+}
+
+.auth-page::after {
+  content: "";
+  position: absolute;
+  width: 350px;
+  height: 350px;
+  border-radius: 50%;
+  background: rgba(232, 189, 112, 0.05);
+  filter: blur(100px);
+  bottom: -150px;
+  right: -100px;
+  pointer-events: none;
+}
+
+/* Main authentication card */
 .auth-card {
-  background: white;
+  position: relative;
+  z-index: 1;
   width: 100%;
-  max-width: 430px;
-  padding: 35px;
-  border-radius: 12px;
-  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+  max-width: 460px;
+  padding: 45px 42px;
+  border: 1px solid rgba(232, 189, 112, 0.25);
+  border-radius: 18px;
+  background: linear-gradient(
+    145deg,
+    rgba(30, 30, 30, 0.98),
+    rgba(14, 14, 14, 0.98)
+  );
+  box-shadow:
+    0 25px 70px rgba(0, 0, 0, 0.65),
+    0 0 35px rgba(232, 189, 112, 0.06);
+  box-sizing: border-box;
+  animation: authFadeIn 0.55s ease;
 }
 
+/* Gold top line */
+.auth-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 18%;
+  width: 64%;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #e8bd70,
+    transparent
+  );
+}
+
+/* Headings */
 .auth-card h1 {
+  color: #f5f0e7;
   text-align: center;
-  color: #e63946;
-  margin-bottom: 10px;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  margin: 0 0 12px;
 }
 
 .auth-card > p {
+  color: #aaa49a;
   text-align: center;
-  color: #666;
-  margin-bottom: 25px;
+  font-size: 14px;
+  line-height: 1.7;
+  margin: 0 0 26px;
 }
 
+.auth-card > p strong {
+  color: #e8bd70;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+/* Form layout */
 .auth-card form {
   display: flex;
   flex-direction: column;
+  gap: 10px;
 }
 
-.auth-card label {
-  margin-bottom: 7px;
-  font-weight: bold;
-  color: #333;
+/* Labels */
+.auth-card form label {
+  color: #e5d6bd;
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 9px;
+  letter-spacing: 0.3px;
 }
 
-.auth-card input {
-  padding: 13px;
-  margin-bottom: 18px;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-  font-size: 15px;
-}
-
-.auth-card input:focus {
-  outline: 2px solid #e63946;
-  border-color: #e63946;
-}
-
-.auth-card button {
+/* Inputs */
+.auth-card form input {
   width: 100%;
-  margin-top: 10px;
+  height: 49px;
+  padding: 0 15px;
+  box-sizing: border-box;
+  border: 1px solid #393630;
+  border-radius: 8px;
+  background: #101010;
+  color: #fff;
+  font-size: 14px;
+  outline: none;
+  transition: all 0.25s ease;
 }
 
-.auth-card button:disabled {
-  opacity: 0.6;
+.auth-card form input::placeholder {
+  color: #77736c;
+}
+
+.auth-card form input:focus {
+  border-color: #e8bd70;
+  box-shadow: 0 0 0 3px rgba(232, 189, 112, 0.10);
+  background: #15130f;
+}
+
+/* Main buttons */
+.auth-card form button {
+  width: 100%;
+  min-height: 49px;
+  margin-top: 20px;
+  border: none;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #f1d49b, #d6a64f);
+  color: #17120a;
+  font-size: 15px;
+  font-weight: 750;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.auth-card form button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(232, 189, 112, 0.25);
+  background: linear-gradient(135deg, #ffe4ad, #e8bd70);
+}
+
+.auth-card form button:disabled {
+  opacity: 0.55;
   cursor: not-allowed;
 }
 
-.auth-message {
-  color: #d62828 !important;
-  margin-top: 18px;
-}
-
+/* Login/signup links */
 .auth-card .auth-link {
-  margin-top: 20px;
-  margin-bottom: 0;
+  text-align: center;
+  color: #aaa49a;
+  font-size: 13px;
+  margin: 22px 0 0;
 }
 
-.auth-link a {
-  color: #e63946;
-  font-weight: bold;
+.auth-card .auth-link a {
+  color: #e8bd70;
+  font-weight: 700;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.auth-card .auth-link a:hover {
+  color: #ffe4ad;
+  text-decoration: underline;
+}
+
+/* Guest and OTP secondary buttons */
+.auth-card .auth-link button {
+  border: none;
+  background: transparent;
+  color: #e8bd70;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 3px;
+}
+
+.auth-card .auth-link button:hover:not(:disabled) {
+  color: #ffe4ad;
+  text-decoration: underline;
+}
+
+.auth-card .auth-link button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Messages and errors */
+.auth-card .auth-message {
+  margin: 22px 0 0;
+  padding: 12px 14px;
+  border: 1px solid rgba(232, 189, 112, 0.25);
+  border-radius: 8px;
+  background: rgba(232, 189, 112, 0.08);
+  color: #f0c979;
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* OTP input */
+.auth-card input[inputmode="numeric"] {
+  text-align: center;
+  letter-spacing: 10px;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+/* Animation */
+@keyframes authFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Mobile */
+@media (max-width: 520px) {
+  .auth-page {
+    min-height: 75vh;
+    padding: 45px 15px;
+  }
+
+  .auth-card {
+    padding: 35px 23px;
+    border-radius: 14px;
+  }
+
+  .auth-card h1 {
+    font-size: 27px;
+  }
+
+  .auth-card form input {
+    height: 47px;
+  }
+}
+
+/* =========================================
+   RIO CINEMA - PAYMENT SUCCESS PAGE
+========================================= */
+
+.success-page {
+  min-height: 75vh;
+  padding: 75px 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background:
+    radial-gradient(ellipse at 50% 20%, rgba(232, 189, 112, 0.10), transparent 45%),
+    #090909;
+  box-sizing: border-box;
+}
+
+.success-card {
+  width: 100%;
+  max-width: 570px;
+  padding: 45px;
+  text-align: center;
+  position: relative;
+  background: linear-gradient(145deg, #202020, #101010);
+  border: 1px solid rgba(232, 189, 112, 0.25);
+  border-radius: 18px;
+  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.6);
+  box-sizing: border-box;
+}
+
+.success-icon {
+  width: 76px;
+  height: 76px;
+  margin: 0 auto 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 2px solid #e8bd70;
+  background: rgba(232, 189, 112, 0.10);
+  color: #e8bd70;
+  font-size: 38px;
+  font-weight: 700;
+  box-shadow: 0 0 30px rgba(232, 189, 112, 0.12);
+}
+
+.success-eyebrow {
+  color: #e8bd70;
+  font-size: 11px;
+  letter-spacing: 3px;
+  font-weight: 700;
+}
+
+.success-card h1 {
+  color: #f5f0e7;
+  font-size: 34px;
+  margin: 12px 0;
+}
+
+.success-subtitle {
+  color: #aaa49a;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.success-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #e8bd70, transparent);
+  margin: 28px 0;
+}
+
+.success-status {
+  color: #e8bd70;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.success-details {
+  margin: 25px 0;
+  padding: 22px;
+  text-align: left;
+  border: 1px solid rgba(232, 189, 112, 0.2);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.success-details h2 {
+  color: #e8bd70;
+  font-size: 18px;
+  margin: 0 0 20px;
+}
+
+.success-detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 13px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.success-detail-row:last-child {
+  border-bottom: none;
+}
+
+.success-detail-row span {
+  color: #aaa49a;
+  font-size: 13px;
+}
+
+.success-detail-row strong {
+  color: #f5f0e7;
+  font-size: 14px;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.success-detail-row .success-paid {
+  color: #e8bd70;
+}
+
+.success-primary-btn {
+  display: block;
+  width: 100%;
+  padding: 15px;
+  margin-top: 28px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #f1d49b, #d6a64f);
+  color: #17120a;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 750;
+  transition: 0.25s ease;
+}
+
+.success-primary-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(232, 189, 112, 0.2);
+}
+
+.success-home-link {
+  display: inline-block;
+  margin-top: 22px;
+  color: #e8bd70;
+  font-size: 13px;
   text-decoration: none;
 }
 
-.auth-link a:hover {
+.success-home-link:hover {
+  color: #ffe4ad;
   text-decoration: underline;
 }
+
+@media (max-width: 520px) {
+  .success-page {
+    padding: 45px 15px;
+  }
+
+  .success-card {
+    padding: 30px 22px;
+  }
+
+  .success-card h1 {
+    font-size: 27px;
+  }
+
+  .success-detail-row {
+    align-items: flex-start;
+  }
+}
+

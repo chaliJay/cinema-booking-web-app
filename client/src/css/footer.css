@@ -1,0 +1,76 @@
+
+/* =========================================
+   RIO CINEMA - PREMIUM FOOTER
+========================================= */
+
+.home-footer {
+  width: 100%;
+  position: relative;
+  padding: 48px 20px 25px;
+  box-sizing: border-box;
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(232, 189, 112, 0.07), transparent 55%),
+    #080808;
+  border-top: 1px solid rgba(232, 189, 112, 0.18);
+  overflow: hidden;
+}
+
+.footer-content {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.home-footer h2 {
+  color: #f5f0e7;
+  font-size: 29px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  margin: 0 0 12px;
+}
+
+.home-footer h2 span {
+  color: #e8bd70;
+}
+
+.home-footer .footer-tagline {
+  color: #aaa49a;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+  line-height: 1.7;
+  margin: 0 auto 28px;
+}
+
+.home-footer .footer-line {
+  width: 100%;
+  max-width: 850px;
+  height: 1px;
+  margin: 0 auto 22px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(232, 189, 112, 0.65),
+    transparent
+  );
+}
+
+.home-footer .copyright {
+  color: #77736c;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  margin: 0;
+}
+
+@media (max-width: 600px) {
+  .home-footer {
+    padding: 38px 18px 22px;
+  }
+
+  .home-footer h2 {
+    font-size: 24px;
+  }
+
+  .home-footer .footer-tagline {
+    font-size: 12px;
+  }
+}

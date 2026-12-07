@@ -1,14 +1,13 @@
-
 const express = require("express");
 const cors = require("cors");
 const Stripe = require("stripe");
 const { Pool } = require("pg");
 require("dotenv").config();
+const nodemailer = require("nodemailer");
 
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
-const { Resend } = require("resend");
 
 
 const app = express();
@@ -359,9 +358,13 @@ app.get("/api/verify-session", async (req, res) => {
 // AUTHENTICATION SYSTEM WITH EMAIL OTP
 // =====================================
 
-const resendClient = process.env.RESEND_API_KEY
-    ? new Resend(process.env.RESEND_API_KEY)
-    : null;
+const gmailTransporter = nodemailer.createTransport({
+    service: "gmail",
+    auth: {
+        user: process.env.GMAIL_USER,
+        pass: process.env.GMAIL_APP_PASSWORD
+    }
+});
 
 function createOtp() {
     return crypto.randomInt(100000, 1000000).toString();
@@ -371,13 +374,18 @@ function hashOtp(otp) {
     return crypto.createHash("sha256").update(otp).digest("hex");
 }
 
-async function sendOtpEmail(user, otp, purpose) {
-    if (!resendClient) {
-        throw new Error("RESEND_API_KEY is missing.");
-    }
+function escapeHtml(value) {
+    return String(value || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
 
-    if (!process.env.EMAIL_FROM) {
-        throw new Error("EMAIL_FROM is missing.");
+async function sendOtpEmail(user, otp, purpose) {
+    if (!process.env.GMAIL_USER || !process.env.GMAIL_APP_PASSWORD) {
+        throw new Error("GMAIL_USER or GMAIL_APP_PASSWORD is missing from .env.");
     }
 
     const subject = purpose === "signup"
@@ -388,26 +396,31 @@ async function sendOtpEmail(user, otp, purpose) {
         ? "Verify your email address"
         : "Your login verification code";
 
-    const { error } = await resendClient.emails.send({
-        from: process.env.EMAIL_FROM,
-        to: user.email,
-        subject,
-        html: `
-            <div style="font-family:Arial,sans-serif;background:#111;color:#fff;padding:30px;text-align:center;">
-                <h1 style="color:#e8bd70;">RIO CINEMA</h1>
-                <h2>${heading}</h2>
-                <p>Hello ${String(user.name || "Customer").replace(/[&<>"']/g, "")},</p>
-                <p>Your verification code is:</p>
-                <h1 style="letter-spacing:8px;color:#e8bd70;">${otp}</h1>
-                <p>This code expires in 10 minutes.</p>
-                <p>If you did not request this code, you can ignore this email.</p>
-            </div>
-        `
-    });
+    const safeName = escapeHtml(user.name || "Customer");
 
-    if (error) {
-        console.error("Resend email error:", error);
-        throw new Error("Could not send verification email.");
+    try {
+        await gmailTransporter.sendMail({
+            from: `"Rio Cinema" <${process.env.GMAIL_USER}>`,
+            to: user.email,
+            subject,
+            text: `Hello ${user.name || "Customer"},\n\nYour Rio Cinema verification code is: ${otp}\n\nThis code expires in 10 minutes. If you did not request this code, you can ignore this email.`,
+            html: `
+                <div style="font-family:Arial,sans-serif;background:#111;color:#fff;padding:30px;text-align:center;">
+                    <h1 style="color:#e8bd70;">RIO CINEMA</h1>
+                    <h2>${heading}</h2>
+                    <p>Hello ${safeName},</p>
+                    <p>Your verification code is:</p>
+                    <h1 style="letter-spacing:8px;color:#e8bd70;">${otp}</h1>
+                    <p>This code expires in 10 minutes.</p>
+                    <p>If you did not request this code, you can ignore this email.</p>
+                </div>
+            `
+        });
+
+        console.log(`OTP email sent successfully to ${user.email}`);
+    } catch (error) {
+        console.error("Gmail SMTP email error:", error);
+        throw new Error("Could not send verification email. Check Gmail SMTP settings in .env.");
     }
 }
 
@@ -484,15 +497,44 @@ app.post("/api/auth/signup", async (req, res) => {
         const normalizedEmail = email.trim().toLowerCase();
 
         const existing = await pool.query(
-            "SELECT id FROM users WHERE email = $1",
-            [normalizedEmail]
-        );
+    `SELECT id, name, email, password_hash, role, email_verified
+     FROM users
+     WHERE email = $1`,
+    [normalizedEmail]
+);
 
-        if (existing.rows.length > 0) {
-            return res.status(409).json({
-                error: "An account with this email already exists. Please log in."
-            });
-        }
+if (existing.rows.length > 0) {
+    const existingUser = existing.rows[0];
+
+    // Verified accounts must use the login page.
+    if (existingUser.email_verified) {
+        return res.status(409).json({
+            error: "An account with this email already exists. Please log in."
+        });
+    }
+
+    // Allow the owner of an unverified account to retry signup.
+    const passwordMatches = await bcrypt.compare(
+        password,
+        existingUser.password_hash
+    );
+
+    if (!passwordMatches) {
+        return res.status(409).json({
+            error: "An unverified account already exists. Please use its original password or log in."
+        });
+    }
+
+    await sendUserOtp(existingUser, "signup");
+
+    return res.json({
+        success: true,
+        requiresOtp: true,
+        purpose: "signup",
+        email: existingUser.email,
+        message: "A new verification code has been sent to your email."
+    });
+}
 
         const passwordHash = await bcrypt.hash(password, 12);
 
