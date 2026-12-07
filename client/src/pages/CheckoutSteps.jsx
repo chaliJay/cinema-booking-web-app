@@ -12,6 +12,9 @@ const STEPS = [
 
 const BOOKING_PAGE = "/movies"; // where the customer starts a new booking
 
+// links to these pages are part of the booking, so they never trigger the "are you sure" popup
+const FLOW_PATHS = ["/seats", "/tickets", "/summary"];
+
 const mmss = (ms) => {
   const s = Math.max(Math.ceil(ms / 1000), 0);
   return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
@@ -48,6 +51,46 @@ export default function CheckoutSteps({ current, maxStep, flow }) {
   }, [deadline]);
 
   const expired = deadline != null && left != null && left <= 0;
+
+   // "Are you sure you want to cancel?" popup: holds the page the customer tried to open
+  const [leaveTo, setLeaveTo] = useState(null);
+
+  useEffect(() => {
+    if (!hasSelection || expired) return;
+
+    const onClick = (e) => {
+      if (e.defaultPrevented || e.button !== 0) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+
+      const a = e.target.closest?.("a[href]");
+      if (!a || (a.target && a.target !== "_self")) return;
+
+      const url = new URL(a.href, window.location.origin);
+      if (url.origin !== window.location.origin) return;      // external link
+      if (FLOW_PATHS.includes(url.pathname)) return;           // still inside the booking
+
+      e.preventDefault();
+      e.stopPropagation(); // stops the router from opening the page yet
+      setLeaveTo(url.pathname + url.search + url.hash);
+    };
+
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, [hasSelection, expired]);
+
+  useEffect(() => {
+    if (!leaveTo) return;
+    const onKey = (e) => e.key === "Escape" && setLeaveTo(null);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [leaveTo]);
+
+  const exitBooking = () => {
+    const target = leaveTo;
+    clearTimer();      // the booking session ends
+    setLeaveTo(null);
+    navigate(target);
+  };
 
   const startAgain = () => {
     clearTimer();
@@ -102,6 +145,21 @@ export default function CheckoutSteps({ current, maxStep, flow }) {
           );
         })}
       </nav>
+
+       {leaveTo && !expired && (
+        <div className="cs-overlay" role="alertdialog" aria-modal="true" onMouseDown={(e) => e.target === e.currentTarget && setLeaveTo(null)}>
+          <div className="cs-modal">
+            <h2>Are you sure you want to cancel?</h2>
+            <p>You will lose your purchase if you navigate away from this page.</p>
+            <div className="cs-actions">
+              <button className="cs-secondary" onClick={() => setLeaveTo(null)}>
+                Stay
+              </button>
+              <button onClick={exitBooking}>Exit</button>
+            </div>
+          </div>
+        </div>
+      )}
 
        {expired && (
         <div className="cs-overlay" role="alertdialog" aria-modal="true">

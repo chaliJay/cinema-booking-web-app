@@ -99,3 +99,13 @@
   font-weight: 700;
   cursor: pointer;
 }
+
+/* leave-booking popup buttons */
+.cs-actions { display: flex; justify-content: center; gap: 12px; }
+.cs-modal button.cs-secondary {
+  color: #e0a82e;
+  background: transparent;
+  border: 1px solid #e0a82e;
+}
+.cs-modal button.cs-secondary:hover { background: rgba(224, 168, 46, 0.12); }
+
