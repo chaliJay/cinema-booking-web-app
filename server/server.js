@@ -13,10 +13,10 @@ const crypto = require("crypto");
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-const API_URL ="https://cinema-booking-web-app-server-rio-cinema-web-app.2.rahtiapp.fi";
+// const API_URL ="https://cinema-booking-web-app-server-rio-cinema-web-app.2.rahtiapp.fi";
     
 // For local development.
-//const API_URL = "http://localhost:5000";
+    const API_URL = "http://localhost:5000";
 
 // =====================================
 // STRIPE SETUP
@@ -255,6 +255,14 @@ app.get("/api/verify-session", async (req, res) => {
         error: "Payment has not been completed"
       });
     }
+
+await pool.query(
+  `INSERT INTO payments (booking_id, amount, provider_ref, status)
+   VALUES ($1, $2, $3, 'pending')
+   ON CONFLICT (provider_ref) DO NOTHING`,
+  [booking.id, (totalCents / 100).toFixed(2), session.id]
+);
+
 
     const bookingId = Number(session.metadata?.booking_id);
 
@@ -1710,6 +1718,49 @@ setInterval(async () => {
     );
   } catch (err) {
     console.error("Reservation cleanup error:", err);
+  }
+}, 60 * 1000);
+
+// every minute: cancel unpaid online bookings older than 15 minutes
+setInterval(async () => {
+  try {
+    const stale = await pool.query(
+      `SELECT b.id
+       FROM bookings b
+       WHERE b.status = 'confirmed'
+         AND b.created_by_staff_id IS NULL
+         AND b.created_at < NOW() - INTERVAL '15 minutes'
+         AND NOT EXISTS (
+           SELECT 1 FROM payments p
+           WHERE p.booking_id = b.id AND p.status IN ('paid', 'succeeded')
+         )`
+    );
+
+    for (const { id } of stale.rows) {
+      // close the open Stripe page; if it is already completed, check whether it was paid
+      const pending = await pool.query(
+        "SELECT provider_ref FROM payments WHERE booking_id = $1 AND status = 'pending'",
+        [id]
+      );
+      let paidMeanwhile = false;
+      for (const p of pending.rows) {
+        try {
+          await stripe.checkout.sessions.expire(p.provider_ref);
+        } catch {
+          try {
+            const s = await stripe.checkout.sessions.retrieve(p.provider_ref);
+            if (s.payment_status === "paid") paidMeanwhile = true;
+          } catch {}
+        }
+      }
+      if (paidMeanwhile) continue; // verify-session will record this payment
+
+      await pool.query("UPDATE payments SET status = 'expired' WHERE booking_id = $1 AND status = 'pending'", [id]);
+      await pool.query("DELETE FROM tickets WHERE booking_id = $1", [id]);
+      await pool.query("UPDATE bookings SET status = 'cancelled' WHERE id = $1", [id]);
+    }
+  } catch (err) {
+    console.error("Unpaid booking cleanup error:", err);
   }
 }, 60 * 1000);
 

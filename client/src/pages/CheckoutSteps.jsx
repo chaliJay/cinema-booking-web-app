@@ -10,6 +10,13 @@ const STEPS = [
   { label: "Pay", path: null }, // payment happens on Stripe, so it is not a link
 ];
 
+const BOOKING_PAGE = "/movies"; // where the customer starts a new booking
+
+const mmss = (ms) => {
+  const s = Math.max(Math.ceil(ms / 1000), 0);
+  return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+};
+
 /**
  * current : index of the page we are on (0 Seats, 1 Tickets, 2 Review)
  * maxStep : furthest step the customer may jump to from this page
