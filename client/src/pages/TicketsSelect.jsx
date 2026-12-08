@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import Header from "./Header.jsx";
 import Footer from "./Footer.jsx";
 import CheckoutSteps from "./CheckoutSteps.jsx";
+import { childrenAllowed, minAge } from "../ageRating.js";
 import API_URL from "../config.js";
 import "../css/ticketSelect.css";
 
@@ -138,6 +139,13 @@ export default function TicketSelect() {
             <section className="tk-box">
               <h2>Select your tickets</h2>
 
+              {!childrenAllowed(movie) && (
+                <p className="tk-small tk-warn">
+                  This is a {minAge(movie?.age_rating)}+ movie. Children under 12 are not admitted,
+                  so only adult tickets are available.
+                </p>
+              )}
+
               {quote?.isFirstShowing && (
                 <p className="tk-small">A first-showing surcharge is included in the prices below.</p>
               )}
@@ -146,7 +154,7 @@ export default function TicketSelect() {
                 {chosen}/{N} TICKETS SELECTED
               </p>
 
-              {TICKET_TYPES.map((type, idx) => (
+              {TICKET_TYPES.filter((t) => t.key !== "child" || childrenAllowed(movie)).map((type, idx) => (
                 <div className={`tk-type ${idx > 0 ? "tk-type-border" : ""}`} key={type.key}>
                   <div className="tk-type-info">
                     <strong>{type.label}</strong>

@@ -1,0 +1,51 @@
+.aw-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.88);
+}
+.aw-modal {
+  width: 100%;
+  max-width: 420px;
+  padding: 30px 28px;
+  text-align: center;
+  color: #fff;
+  background: #151515;
+  border: 1px solid #e0a82e;
+  border-top: 4px solid #c81111;
+  border-radius: 8px;
+  font-family: Arial, sans-serif;
+}
+.aw-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 14px;
+  font-size: 22px;
+  font-weight: 800;
+  color: #fff;
+  background: #c81111;
+  border: 3px solid #e0a82e;
+  border-radius: 50%;
+}
+.aw-modal h2 { margin: 0 0 6px; color: #e0a82e; }
+.aw-title { margin: 0 0 14px; color: #bbb; }
+.aw-modal p { margin: 0 0 12px; }
+.aw-small { font-size: 12px; color: #999; }
+.aw-actions { display: flex; justify-content: center; gap: 12px; margin-top: 18px; }
+.aw-actions button {
+  padding: 12px 26px;
+  color: #fff;
+  background: #c81111;
+  border: 1px solid #e0a82e;
+  border-radius: 30px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.aw-actions button.aw-secondary { color: #e0a82e; background: transparent; }

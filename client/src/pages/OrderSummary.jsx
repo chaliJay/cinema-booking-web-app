@@ -271,7 +271,7 @@ export default function OrderSummary() {
           </p>
 
           <button className="os-next" onClick={handleNext} disabled={paying || !quote}>
-            {paying ? "Please wait..." : mode === "reserve" ? "Reserve tickets" : "Next"}
+            {paying ? "Please wait..." : mode === "reserve" ? "Reserve tickets" : "Pay"}
           </button>
         </div>
       </div>

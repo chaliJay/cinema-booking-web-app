@@ -13,10 +13,10 @@ const crypto = require("crypto");
 const app = express();
 const PORT = process.env.PORT || 5000;
 
- const API_URL ="https://cinema-booking-web-app-server-rio-cinema-web-app.2.rahtiapp.fi";
+const API_URL ="https://cinema-booking-web-app-server-rio-cinema-web-app.2.rahtiapp.fi";
     
 // For local development.
-   // const API_URL = "http://localhost:5000";
+//   const API_URL = "http://localhost:5000";
 
 // =====================================
 // STRIPE SETUP
@@ -1300,10 +1300,16 @@ function reservationInfo(startAt) {
   return { canReserve, payBy };
 }
 
+function minAge(rating) {
+  const m = String(rating || "").match(/\d+/);
+  return m ? Number(m[0]) : 0;
+}
+
 async function getPricingContext(db, showId, user) {
   const s = await db.query(
     `SELECT sh.base_price,
             sh.start_at,
+            mv.age_rating,
             (sh.start_at = (
               SELECT MIN(x.start_at)
               FROM shows x
@@ -1314,6 +1320,7 @@ async function getPricingContext(db, showId, user) {
             )) AS is_first_showing
      FROM shows sh
      JOIN rooms r ON r.id = sh.room_id
+     JOIN movies mv ON mv.id = sh.movie_id
      WHERE sh.id = $1`,
     [showId]
   );
@@ -1331,6 +1338,7 @@ async function getPricingContext(db, showId, user) {
     startAt: s.rows[0].start_at,
     paidTicketCount: paid,
     isRegistered: !!user,
+    ageRating: s.rows[0].age_rating,
   };
 }
 
@@ -1773,6 +1781,10 @@ app.post("/api/bookings/quote", async (req, res) => {
     const ctx = await getPricingContext(pool, Number(showId), user);
     if (!ctx) return res.status(404).json({ error: "Show not found" });
 
+    if (ticketTypes.includes("child") && minAge(ctx.ageRating) >= 15) {
+      return res.status(400).json({ error: "Child tickets are not available for this movie." });
+    }
+
     const { canReserve, payBy } = reservationInfo(ctx.startAt);
 
     res.json({
@@ -1817,19 +1829,19 @@ app.post("/api/bookings", async (req, res) => {
     const ticketTypes = seats.map((s) => (s.ticketType === "child" ? "child" : "adult"));
 
     const user = await getUserFromRequest(req);
-const isAdmin = user?.role === "admin";
+    const isAdmin = user?.role === "admin";
 
-// Logged-in customers use the email stored in their account.
-// Guests must provide a valid email address.
-const guestEmail = typeof email === "string"
-    ? email.trim().toLowerCase()
-    : "";
+    // Logged-in customers use the email stored in their account.
+    // Guests must provide a valid email address.
+    const guestEmail = typeof email === "string"
+        ? email.trim().toLowerCase()
+        : "";
 
-if (!user && !EMAIL_RE.test(guestEmail)) {
-    return res.status(400).json({
-        error: "Enter a valid email address to receive your tickets."
-    });
-}
+    if (!user && !EMAIL_RE.test(guestEmail)) {
+        return res.status(400).json({
+            error: "Enter a valid email address to receive your tickets."
+        });
+    }
 
     const db = await pool.connect();
 
@@ -1869,6 +1881,10 @@ if (!user && !EMAIL_RE.test(guestEmail)) {
 
         // server-side price: first-showing surcharge, child and 10th-ticket discounts
         const ctx = await getPricingContext(db, showId, user);
+
+        if (ticketTypes.includes("child") && minAge(ctx.ageRating) >= 15) {
+          return res.status(400).json({ error: "Child tickets are not available for this movie." });
+        }
         const priced = priceTickets({ ...ctx, ticketTypes });
         const total = priced.total;
 

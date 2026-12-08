@@ -5,6 +5,8 @@ import "../css/showSelect.css";
 import API_URL from "../config.js";
 import { useTranslation } from "react-i18next";
 import Footer from "./Footer.jsx";
+import AgeWarningModal from "./AgeWarningModal.jsx";
+import { needsAgeWarning } from "../ageRating.js";
 
 export default function ShowSelect() {
   const navigate = useNavigate();
@@ -16,6 +18,9 @@ export default function ShowSelect() {
   const [loading, setLoading] = useState(true);
   const [theater, setTheater] = useState(null);
   const [show, setShow] = useState(null);
+  const [ageOk, setAgeOk] = useState(
+  () => !needsAgeWarning(movie) || sessionStorage.getItem(`rioAgeOk-${movie?.id}`) === "1"
+);
 
   // load theaters and shows for this movie
   useEffect(() => {
@@ -62,6 +67,17 @@ export default function ShowSelect() {
   return (
     <>
       <Header />
+      {!ageOk && (
+        <AgeWarningModal
+          movie={movie}
+          onCancel={() => navigate("/movies")}
+          onContinue={() => {
+            sessionStorage.setItem(`rioAgeOk-${movie.id}`, "1");
+            setAgeOk(true);
+          }}
+        />
+      )}
+
       <div className="show-page">
         <h2>{movie.title}</h2>
 
