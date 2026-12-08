@@ -218,7 +218,19 @@ app.post("/api/create-checkout-session", async (req, res) => {
       cancel_url: `${origin}/cancel`
     });
 
-    res.json({ url: session.url });
+    // Save the Stripe session so the unpaid-booking cleanup can find it.
+await pool.query(
+    `INSERT INTO payments (booking_id, amount, provider_ref, status)
+     VALUES ($1, $2, $3, 'pending')
+     ON CONFLICT (provider_ref) DO NOTHING`,
+    [
+        Number(bookingId),
+        (totalCents / 100).toFixed(2),
+        session.id
+    ]
+);
+
+res.json({ url: session.url });
 
   } catch (error) {
     console.error("Stripe checkout error:", error);
@@ -236,126 +248,225 @@ app.post("/api/create-checkout-session", async (req, res) => {
 
 
 app.get("/api/verify-session", async (req, res) => {
-  try {
     const sessionId = req.query.session_id;
 
     if (
-      typeof sessionId !== "string" ||
-      !sessionId.startsWith("cs_test_")
+        typeof sessionId !== "string" ||
+        !sessionId.startsWith("cs_")
     ) {
-      return res.status(400).json({ error: "Invalid session ID" });
+        return res.status(400).json({ error: "Invalid session ID" });
     }
 
-    // Ask Stripe directly whether payment succeeded.
-    const session = await stripe.checkout.sessions.retrieve(sessionId);
+    let db;
 
-    if (session.payment_status !== "paid") {
-      return res.status(400).json({
-        paid: false,
-        error: "Payment has not been completed"
-      });
-    }
+    try {
+        // Always verify payment directly with Stripe.
+        const session = await stripe.checkout.sessions.retrieve(sessionId);
 
-await pool.query(
-  `INSERT INTO payments (booking_id, amount, provider_ref, status)
-   VALUES ($1, $2, $3, 'pending')
-   ON CONFLICT (provider_ref) DO NOTHING`,
-  [booking.id, (totalCents / 100).toFixed(2), session.id]
-);
-
-
-    const bookingId = Number(session.metadata?.booking_id);
-
-    if (!Number.isInteger(bookingId) || bookingId < 1) {
-      return res.status(400).json({
-        paid: false,
-        error: "Booking information is missing from this payment"
-      });
-    }
-
-    if (!session.amount_total || session.currency !== "eur") {
-      return res.status(400).json({
-        paid: false,
-        error: "Invalid payment amount or currency"
-      });
-    }
-
-    // Confirm the booking exists and that the Stripe amount matches it.
-    const bookingResult = await pool.query(
-      `SELECT b.id, b.total_price, m.title
-       FROM bookings b
-       JOIN shows sh ON sh.id = b.show_id
-       JOIN movies m ON m.id = sh.movie_id
-       WHERE b.id = $1`,
-      [bookingId]
-    );
-
-    if (bookingResult.rows.length === 0) {
-      return res.status(404).json({
-        paid: false,
-        error: "Booking not found"
-      });
-    }
-
-    const booking = bookingResult.rows[0];
-    const expectedAmount = Math.round(Number(booking.total_price) * 100);
-
-    if (session.amount_total !== expectedAmount) {
-      return res.status(400).json({
-        paid: false,
-        error: "Payment amount does not match the booking"
-      });
-    }
-
-    const alreadyPaid = await pool.query(
-    "SELECT 1 FROM payments WHERE provider_ref = $1 AND status = 'paid'",
-    [session.id]
-    );
-
-    // Save the successful payment. Re-verifying the same session
-    // updates the existing record instead of inserting a duplicate.
-    await pool.query(
-      `INSERT INTO payments
-         (booking_id, amount, provider_ref, status, paid_at)
-       VALUES ($1, $2, $3, 'paid', NOW())
-       ON CONFLICT (provider_ref)
-       DO UPDATE SET
-         status = 'paid',
-         paid_at = COALESCE(payments.paid_at, NOW())`,
-      [
-        bookingId,
-        (session.amount_total / 100).toFixed(2),
-        session.id
-      ]
-    );
-
-    if (alreadyPaid.rows.length === 0) {
-        await pool.query(
-            `UPDATE users
-            SET paid_ticket_count = paid_ticket_count +
-                (SELECT COUNT(*) FROM tickets WHERE booking_id = $1)
-            WHERE id = (SELECT user_id FROM bookings WHERE id = $1)`,
-            [bookingId]
-        );
+        if (
+            session.payment_status !== "paid" ||
+            session.mode !== "payment"
+        ) {
+            return res.status(400).json({
+                paid: false,
+                error: "Payment has not been completed"
+            });
         }
 
-    res.json({
-      paid: true,
-      bookingId: booking.id,
-      movie: booking.title,
-      amount: session.amount_total,
-      currency: session.currency
-    });
+        const bookingId = Number(session.metadata?.booking_id);
 
-  } catch (error) {
-    console.error("Payment verification error:", error);
+        if (!Number.isInteger(bookingId) || bookingId < 1) {
+            return res.status(400).json({
+                paid: false,
+                error: "Booking information is missing"
+            });
+        }
 
-    res.status(500).json({
-      error: "Unable to verify payment"
-    });
-  }
+        if (
+            !Number.isSafeInteger(session.amount_total) ||
+            session.amount_total < 1 ||
+            session.currency !== "eur"
+        ) {
+            return res.status(400).json({
+                paid: false,
+                error: "Invalid payment amount or currency"
+            });
+        }
+
+        db = await pool.connect();
+        await db.query("BEGIN");
+
+        // Lock the booking while processing this payment.
+        const bookingResult = await db.query(
+            `SELECT
+                b.id,
+                b.total_price,
+                b.user_id,
+                m.title
+             FROM bookings b
+             JOIN shows sh ON sh.id = b.show_id
+             JOIN movies m ON m.id = sh.movie_id
+             WHERE b.id = $1
+             FOR UPDATE OF b`,
+            [bookingId]
+        );
+
+        if (bookingResult.rows.length === 0) {
+            throw new Error("Booking not found.");
+        }
+
+        const booking = bookingResult.rows[0];
+        const expectedAmount = Math.round(
+            Number(booking.total_price) * 100
+        );
+
+        if (session.amount_total !== expectedAmount) {
+            throw new Error("Payment amount does not match the booking.");
+        }
+
+        if (
+            session.metadata?.quantity &&
+            Number(session.metadata.quantity) !== (
+                await db.query(
+                    "SELECT COUNT(*)::int AS count FROM tickets WHERE booking_id = $1",
+                    [bookingId]
+                )
+            ).rows[0].count
+        ) {
+            throw new Error("Ticket quantity does not match the booking.");
+        }
+
+        // Check whether this Stripe session was already recorded as paid.
+        const existingPayment = await db.query(
+            `SELECT status
+             FROM payments
+             WHERE provider_ref = $1
+             FOR UPDATE`,
+            [session.id]
+        );
+
+        const wasAlreadyPaid =
+            existingPayment.rows[0]?.status === "paid";
+
+        if (existingPayment.rows.length === 0) {
+            await db.query(
+                `INSERT INTO payments
+                    (booking_id, amount, provider_ref, status, paid_at)
+                 VALUES ($1, $2, $3, 'paid', NOW())`,
+                [
+                    bookingId,
+                    (session.amount_total / 100).toFixed(2),
+                    session.id
+                ]
+            );
+        } else {
+            await db.query(
+                `UPDATE payments
+                 SET status = 'paid',
+                     paid_at = COALESCE(paid_at, NOW())
+                 WHERE provider_ref = $1`,
+                [session.id]
+            );
+        }
+
+        // Count loyalty tickets only once for this Stripe session.
+        if (!wasAlreadyPaid && booking.user_id) {
+            await db.query(
+                `UPDATE users
+                 SET paid_ticket_count = paid_ticket_count +
+                     (SELECT COUNT(*) FROM tickets WHERE booking_id = $1)
+                 WHERE id = $2`,
+                [bookingId, booking.user_id]
+            );
+        }
+
+        await db.query("COMMIT");
+
+        // Claim the email so simultaneous requests or page refreshes
+        // do not normally send duplicate tickets.
+        let emailStatus = "sent";
+
+        const emailClaim = await pool.query(
+            `UPDATE bookings
+             SET ticket_email_status = 'sending',
+                 ticket_email_attempted_at = NOW()
+             WHERE id = $1
+               AND ticket_email_sent_at IS NULL
+               AND (
+                   ticket_email_status IN ('pending', 'failed')
+                   OR (
+                       ticket_email_status = 'sending'
+                       AND ticket_email_attempted_at <
+                           NOW() - INTERVAL '10 minutes'
+                   )
+               )
+             RETURNING id`,
+            [bookingId]
+        );
+
+        if (emailClaim.rows.length > 0) {
+            try {
+                await sendBookingTicketEmail(bookingId);
+
+                await pool.query(
+                    `UPDATE bookings
+                     SET ticket_email_status = 'sent',
+                         ticket_email_sent_at = NOW()
+                     WHERE id = $1`,
+                    [bookingId]
+                );
+
+                emailStatus = "sent";
+            } catch (emailError) {
+                console.error("Ticket email error:", emailError);
+
+                await pool.query(
+                    `UPDATE bookings
+                     SET ticket_email_status = 'failed'
+                     WHERE id = $1`,
+                    [bookingId]
+                );
+
+                emailStatus = "failed";
+            }
+        } else {
+            const statusResult = await pool.query(
+                `SELECT ticket_email_status
+                 FROM bookings
+                 WHERE id = $1`,
+                [bookingId]
+            );
+
+            emailStatus = statusResult.rows[0]?.ticket_email_status || "pending";
+        }
+
+        return res.json({
+            paid: true,
+            bookingId: booking.id,
+            movie: booking.title,
+            amount: session.amount_total,
+            currency: session.currency,
+            emailStatus
+        });
+
+    } catch (error) {
+        if (db) {
+            try {
+                await db.query("ROLLBACK");
+            } catch {}
+        }
+
+        console.error("Payment verification error:", error);
+
+        return res.status(500).json({
+            paid: false,
+            error: error.message || "Unable to verify payment"
+        });
+
+    } finally {
+        if (db) db.release();
+    }
 });
-
 
 // =====================================
 // AUTHENTICATION SYSTEM
@@ -391,6 +502,124 @@ function escapeHtml(value) {
         .replace(/'/g, "&#39;");
 }
 
+
+async function sendBookingTicketEmail(bookingId) {
+    const result = await pool.query(
+        `SELECT
+            b.id AS booking_id,
+            b.total_price,
+            COALESCE(u.email, b.guest_email) AS recipient,
+            COALESCE(u.name, 'Customer') AS customer_name,
+            m.title AS movie_title,
+            sh.start_at,
+            th.name AS theater_name,
+            r.name AS room_name
+         FROM bookings b
+         LEFT JOIN users u ON u.id = b.user_id
+         JOIN shows sh ON sh.id = b.show_id
+         JOIN movies m ON m.id = sh.movie_id
+         JOIN rooms r ON r.id = sh.room_id
+         JOIN theaters th ON th.id = r.theater_id
+         WHERE b.id = $1`,
+        [bookingId]
+    );
+
+    if (result.rows.length === 0) {
+        throw new Error("Booking not found for ticket email.");
+    }
+
+    const booking = result.rows[0];
+
+    if (!booking.recipient || !EMAIL_RE.test(booking.recipient)) {
+        throw new Error("No valid email address exists for this booking.");
+    }
+
+    const seatResult = await pool.query(
+        `SELECT s.row_label, s.seat_label
+         FROM tickets t
+         JOIN seats s ON s.id = t.seat_id
+         WHERE t.booking_id = $1
+         ORDER BY s.row_label, s.seat_label`,
+        [bookingId]
+    );
+
+    const seats = seatResult.rows.map(
+        s => `${s.row_label}${s.seat_label}`
+    );
+
+    const showDate = new Intl.DateTimeFormat("en-GB", {
+        timeZone: CINEMA_TZ,
+        dateStyle: "full",
+        timeStyle: "short"
+    }).format(new Date(booking.start_at));
+
+    const safeMovie = escapeHtml(booking.movie_title);
+    const safeName = escapeHtml(booking.customer_name);
+    const safeTheater = escapeHtml(booking.theater_name);
+    const safeRoom = escapeHtml(booking.room_name);
+    const safeSeats = escapeHtml(seats.join(", "));
+    const safeDate = escapeHtml(showDate);
+    const amount = Number(booking.total_price).toFixed(2);
+
+    await gmailTransporter.sendMail({
+        from: `"Rio Cinema" <${process.env.GMAIL_USER}>`,
+        to: booking.recipient,
+        subject: `Your Rio Cinema Ticket - Booking #${booking.booking_id}`,
+
+        text: `Hello ${booking.customer_name},
+
+Your payment was successful. Here are your Rio Cinema ticket details.
+
+Booking: #${booking.booking_id}
+Movie: ${booking.movie_title}
+Date and time: ${showDate}
+Theater: ${booking.theater_name}
+Room: ${booking.room_name}
+Seats: ${seats.join(", ")}
+Amount paid: ${amount} EUR
+Payment status: PAID
+
+Thank you for choosing Rio Cinema!`,
+
+        html: `
+            <div style="font-family:Arial,sans-serif;background:#111;color:#fff;padding:30px;">
+                <div style="max-width:560px;margin:auto;background:#1c1c1c;padding:28px;border-radius:12px;">
+                    <h1 style="text-align:center;color:#e8bd70;">RIO CINEMA</h1>
+                    <h2 style="text-align:center;">Your ticket is confirmed!</h2>
+                    <p>Hello ${safeName},</p>
+                    <p>Your payment was successful. Here are your booking details:</p>
+
+                    <div style="background:#292929;padding:20px;border-radius:8px;line-height:1.9;">
+                        <p><strong>Booking:</strong> #${booking.booking_id}</p>
+                        <p><strong>Movie:</strong> ${safeMovie}</p>
+                        <p><strong>Date and time:</strong> ${safeDate}</p>
+                        <p><strong>Theater:</strong> ${safeTheater}</p>
+                        <p><strong>Room:</strong> ${safeRoom}</p>
+                        <p><strong>Seats:</strong> ${safeSeats}</p>
+                        <p><strong>Amount paid:</strong> ${amount} €</p>
+                        <p><strong>Payment status:</strong>
+                            <span style="color:#8fdb9b;">PAID</span>
+                        </p>
+                    </div>
+
+                    <p style="text-align:center;color:#e8bd70;margin-top:25px;">
+                        Thank you for choosing Rio Cinema!
+                    </p>
+                </div>
+            </div>
+        `
+    });
+
+    console.log(
+        `Ticket email sent for booking #${bookingId} to ${booking.recipient}`
+    );
+}
+
+
+// =====================================
+// SEND OTP EMAIL
+// =====================================
+
 async function sendOtpEmail(user, otp, purpose) {
     if (!process.env.GMAIL_USER || !process.env.GMAIL_APP_PASSWORD) {
         throw new Error("GMAIL_USER or GMAIL_APP_PASSWORD is missing from .env.");
@@ -411,7 +640,13 @@ async function sendOtpEmail(user, otp, purpose) {
             from: `"Rio Cinema" <${process.env.GMAIL_USER}>`,
             to: user.email,
             subject,
-            text: `Hello ${user.name || "Customer"},\n\nYour Rio Cinema verification code is: ${otp}\n\nThis code expires in 10 minutes. If you did not request this code, you can ignore this email.`,
+
+            text: `Hello ${user.name || "Customer"},
+
+Your Rio Cinema verification code is: ${otp}
+
+This code expires in 10 minutes. If you did not request this code, you can ignore this email.`,
+
             html: `
                 <div style="font-family:Arial,sans-serif;background:#111;color:#fff;padding:30px;text-align:center;">
                     <h1 style="color:#e8bd70;">RIO CINEMA</h1>
@@ -426,11 +661,15 @@ async function sendOtpEmail(user, otp, purpose) {
         });
 
         console.log(`OTP email sent successfully to ${user.email}`);
+
     } catch (error) {
         console.error("Gmail SMTP email error:", error);
-        throw new Error("Could not send verification email. Check Gmail SMTP settings in .env.");
+        throw new Error(
+            "Could not send verification email. Check Gmail SMTP settings in .env."
+        );
     }
 }
+
 
 async function sendUserOtp(user, purpose) {
     const recent = await pool.query(
@@ -1578,14 +1817,19 @@ app.post("/api/bookings", async (req, res) => {
     const ticketTypes = seats.map((s) => (s.ticketType === "child" ? "child" : "adult"));
 
     const user = await getUserFromRequest(req);
-    const isAdmin = user?.role === "admin";
+const isAdmin = user?.role === "admin";
 
-    const emailOk = typeof email === "string" && EMAIL_RE.test(email.trim());
-    const guestEmail = emailOk ? email.trim().toLowerCase() : "guest@example.com";
+// Logged-in customers use the email stored in their account.
+// Guests must provide a valid email address.
+const guestEmail = typeof email === "string"
+    ? email.trim().toLowerCase()
+    : "";
 
-    if (mode === "reserve" && !user && !emailOk) {
-        return res.status(400).json({ error: "A valid email is required for a reservation." });
-    }
+if (!user && !EMAIL_RE.test(guestEmail)) {
+    return res.status(400).json({
+        error: "Enter a valid email address to receive your tickets."
+    });
+}
 
     const db = await pool.connect();
 
