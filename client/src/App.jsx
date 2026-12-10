@@ -15,6 +15,7 @@ import AdminPanel from "./pages/AdminPanel.jsx";
 import AdminRoute from "./pages/AdminRoute.jsx";
 import TicketSelect from "./pages/TicketsSelect.jsx";
 import OrderSummary from "./pages/OrderSummary.jsx";
+import About from "./pages/About.jsx";
 
 
 export default function App() {
@@ -37,6 +38,7 @@ export default function App() {
       <Route path="/adminpanel"element={<AdminRoute />}/>
       <Route path="/tickets" element={<TicketSelect />} />
       <Route path="/summary" element={<OrderSummary />} />
+      <Route path="/about" element={<About />} />
     </Routes>
   );
 }

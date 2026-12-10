@@ -6,8 +6,8 @@ import LanguageSwitcher from "./LanguageSwitcher";
 import "../css/header.css";
 
 export default function Header({
-  aboutHref = "#",
-  contactHref = "#"
+  aboutHref = "/about",
+  contactHref = "/contact"
 }) {
   const navigate = useNavigate();
   const { t } = useTranslation();
@@ -76,6 +76,7 @@ export default function Header({
         <nav className={`rio-nav ${menuOpen ? "nav-open" : ""}`}>
 
           <div className="nav-main-links">
+
             <Link to="/" className="nav-link">
               {t("nav.home")}
             </Link>
@@ -83,6 +84,16 @@ export default function Header({
             <Link to="/movies" className="nav-link">
               {t("nav.movies")}
             </Link>
+
+            {/* ABOUT US LINK */}
+            <Link
+              to={aboutHref}
+              className="nav-link"
+              onClick={() => setMenuOpen(false)}
+            >
+              About Us
+            </Link>
+
           </div>
 
           <div className="nav-account-links">
