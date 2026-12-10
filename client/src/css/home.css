@@ -634,3 +634,106 @@ body,
 .movie-info h3 {
   margin-top: 0;
 }
+
+/* ==============================
+   RIO EXPERIENCE SECTION
+   FULL RECTANGULAR VIDEO
+============================== */
+
+.experience {
+  position: relative;
+  width: 100%;
+  max-width: none;
+  height: 600px;
+  min-height: 600px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  background: #000;
+}
+
+/* YouTube video fills the rectangle */
+
+.experience-background-video {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+
+  width: max(100%, 1066.67px);
+  height: max(100%, 56.25vw);
+
+  transform: translate(-50%, -50%);
+  border: none;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Dark overlay */
+
+.experience-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 1;
+}
+
+/* Text above video */
+
+.experience-content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 40px 20px;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.experience-content h2 {
+  color: white;
+  font-size: 48px;
+  margin-bottom: 20px;
+}
+
+.experience-content h2 span {
+  color: #e50914;
+}
+
+.experience-content p {
+  color: white;
+  font-size: 17px;
+  margin-bottom: 25px;
+}
+
+.experience-btn {
+  position: relative;
+  z-index: 3;
+  margin-top: 15px;
+}
+
+/* Mobile responsive */
+
+@media (max-width: 768px) {
+  .experience {
+    height: 500px;
+    min-height: 500px;
+  }
+
+  .experience-background-video {
+    width: max(100%, 888.89px);
+    height: max(100%, 56.25vw);
+  }
+
+  .experience-content h2 {
+    font-size: 32px;
+  }
+
+  .experience-content p {
+    font-size: 15px;
+  }
+}

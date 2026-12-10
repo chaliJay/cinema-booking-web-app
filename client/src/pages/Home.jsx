@@ -257,47 +257,59 @@ export default function Home() {
             RIO EXPERIENCE SECTION
         ============================== */}
 
-        <section className="experience">
+        
+{/* ==============================
+    RIO EXPERIENCE SECTION
+============================== */}
 
-          <div className="experience-content">
+<section className="experience">
 
-            <span className="section-tag">
-              {t("movie.rio_experinece")}
-            </span>
+  <iframe
+    className="experience-background-video"
+    src="https://www.youtube.com/embed/Wb8Tq_HD4E8?autoplay=1&mute=1&loop=1&playlist=Wb8Tq_HD4E8&controls=0&modestbranding=1"
+    title="RIO Cinema Experience"
+    allow="autoplay; encrypted-media; picture-in-picture"
+    referrerPolicy="strict-origin-when-cross-origin"
+  ></iframe>
 
-            <h2>
-              {t("movie.more_than_just")}
-              <br />
-              <span>{t("movie.movie")}</span>
-            </h2>
+  <div className="experience-overlay"></div>
 
-            <p>
-              {t("movie.great_movies")}
-            </p>
+  <div className="experience-content">
 
-            <button
-              className="primary-btn experience-btn"
-              onClick={handleExperienceClick}
-            >
+    <span className="section-tag">
+      {t("movie.rio_experinece")}
+    </span>
 
-              {isAuthenticated
-                ? "Book Your Tickets →"
-                : "Login / Sign Up →"
-              }
+    <h2>
+      {t("movie.more_than_just")}
+      <br />
+      <span>{t("movie.movie")}</span>
+    </h2>
 
-            </button>
+    <p>
+      {t("movie.great_movies")}
+    </p>
 
-            {!isAuthenticated && (
+    <button
+      className="primary-btn experience-btn"
+      onClick={handleExperienceClick}
+    >
+      {isAuthenticated
+        ? "Book Your Tickets →"
+        : "Login / Sign Up →"
+      }
+    </button>
 
-              <p className="login-message">
-                {t("movie.please_login")}     
-              </p>
+    {!isAuthenticated && (
+      <p className="login-message">
+        {t("movie.please_login")}
+      </p>
+    )}
 
-            )}
+  </div>
 
-          </div>
+</section>
 
-        </section>
 
       </main>
       <Footer></Footer>
