@@ -56,7 +56,7 @@ export default function Home() {
   return (
     <>
       <Header
-        aboutHref="about.html"
+        aboutHref="/about"
         contactHref="contact.html"
       />
 
