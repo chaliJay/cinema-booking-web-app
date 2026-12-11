@@ -2068,6 +2068,128 @@ function priceTickets({ basePrice, isFirstShowing, ticketTypes, paidTicketCount 
 }
 
 require("./adminRoutes")(app, pool, getUserFromRequest);
+// =====================================
+// THEATRE BOOKING INQUIRIES
+// =====================================
+
+app.post("/api/theatre-inquiries", async (req, res) => {
+    try {
+        const {
+            name,
+            email,
+            phone,
+            eventType,
+            date,
+            guests,
+            message
+        } = req.body;
+
+        // Validate required fields
+        if (
+            !name?.trim() ||
+            !email?.trim() ||
+            !phone?.trim() ||
+            !eventType?.trim() ||
+            !date ||
+            !message?.trim()
+        ) {
+            return res.status(400).json({
+                message: "Please fill in all required fields."
+            });
+        }
+
+        if (!EMAIL_RE.test(email.trim())) {
+            return res.status(400).json({
+                message: "Please enter a valid email address."
+            });
+        }
+
+        const guestCount = Number(guests);
+
+        if (!Number.isInteger(guestCount) || guestCount < 1) {
+            return res.status(400).json({
+                message: "Please enter a valid number of guests."
+            });
+        }
+
+        // Save inquiry in PostgreSQL
+        const result = await pool.query(
+            `INSERT INTO theatre_inquiries
+            (
+                full_name,
+                email,
+                phone,
+                event_type,
+                preferred_date,
+                guest_count,
+                message
+            )
+            VALUES ($1, $2, $3, $4, $5, $6, $7)
+            RETURNING id`,
+            [
+                name.trim(),
+                email.trim(),
+                phone.trim(),
+                eventType.trim(),
+                date,
+                guestCount,
+                message.trim()
+            ]
+        );
+
+        const inquiryId = result.rows[0].id;
+
+        // Send notification to RIO CINEMA
+        let emailSent = false;
+
+        try {
+            await gmailTransporter.sendMail({
+                from: `"RIO CINEMA" <${process.env.GMAIL_USER}>`,
+                to: "admin@riocinema.fi",
+                replyTo: email.trim(),
+                subject: `New Theatre Booking Inquiry #${inquiryId}`,
+
+                text: `
+New Theatre Booking Inquiry
+
+Inquiry ID: ${inquiryId}
+
+Customer Name: ${name}
+Email: ${email}
+Phone: ${phone}
+
+Event Type: ${eventType}
+Preferred Date: ${date}
+Number of Guests: ${guestCount}
+
+Message:
+${message}
+                `
+            });
+
+            emailSent = true;
+
+        } catch (emailError) {
+            console.error("Inquiry notification email failed:", emailError);
+        }
+
+        // Inquiry is saved even if the notification email fails
+        return res.status(201).json({
+            success: true,
+            message: "Your inquiry has been received successfully!",
+            inquiryId,
+            emailSent
+        });
+
+    } catch (error) {
+        console.error("Theatre inquiry error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Could not submit your inquiry. Please try again."
+        });
+    }
+});
 
 // =====================================
 // START SERVER
