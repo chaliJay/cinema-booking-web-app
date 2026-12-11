@@ -1,6 +1,6 @@
 
 import { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import LanguageSwitcher from "./LanguageSwitcher";
 import "../css/header.css";
@@ -10,7 +10,9 @@ export default function Header({
   contactHref = "/contact"
 }) {
   const navigate = useNavigate();
+  const location = useLocation();
   const { t } = useTranslation();
+
   const [menuOpen, setMenuOpen] = useState(false);
 
   const [user, setUser] = useState(() => {
@@ -37,9 +39,10 @@ export default function Header({
     };
   }, []);
 
+  // Close mobile menu whenever the page changes
   useEffect(() => {
     setMenuOpen(false);
-  }, [navigate]);
+  }, [location.pathname]);
 
   function handleLogout() {
     localStorage.removeItem("rioToken");
@@ -47,6 +50,7 @@ export default function Header({
 
     setUser(null);
     setMenuOpen(false);
+
     window.dispatchEvent(new Event("authChanged"));
 
     navigate("/");
@@ -56,13 +60,20 @@ export default function Header({
     <header className="rio-header">
       <div className="header-inner">
 
-        <Link to="/" className="rio-brand">
+        {/* BRAND */}
+        <Link
+          to="/"
+          className="rio-brand"
+          onClick={() => setMenuOpen(false)}
+        >
           <span className="brand-icon">R</span>
+
           <span className="brand-name">
             RIO <span>CINEMA</span>
           </span>
         </Link>
 
+        {/* MOBILE MENU BUTTON */}
         <button
           className="mobile-menu-toggle"
           type="button"
@@ -73,19 +84,28 @@ export default function Header({
           {menuOpen ? "✕" : "☰"}
         </button>
 
+        {/* NAVIGATION */}
         <nav className={`rio-nav ${menuOpen ? "nav-open" : ""}`}>
 
+          {/* MAIN LINKS */}
           <div className="nav-main-links">
 
-            <Link to="/" className="nav-link">
+            <Link
+              to="/"
+              className="nav-link"
+              onClick={() => setMenuOpen(false)}
+            >
               {t("nav.home")}
             </Link>
 
-            <Link to="/movies" className="nav-link">
+            <Link
+              to="/movies"
+              className="nav-link"
+              onClick={() => setMenuOpen(false)}
+            >
               {t("nav.movies")}
             </Link>
 
-            {/* ABOUT US LINK */}
             <Link
               to={aboutHref}
               className="nav-link"
@@ -94,9 +114,19 @@ export default function Header({
               About Us
             </Link>
 
+            <Link
+              to={contactHref}
+              className="nav-link"
+              onClick={() => setMenuOpen(false)}
+            >
+              Contact Us
+            </Link>
+
           </div>
 
+          {/* ACCOUNT LINKS */}
           <div className="nav-account-links">
+
             {user ? (
               <>
                 <span className="header-greeting">
@@ -105,15 +135,27 @@ export default function Header({
                 </span>
 
                 {user.role === "admin" ? (
-                  <Link to="/adminPanel" className="nav-link">
+                  <Link
+                    to="/adminPanel"
+                    className="nav-link"
+                    onClick={() => setMenuOpen(false)}
+                  >
                     {t("nav.admin_dashbord")}
                   </Link>
                 ) : user.role === "cashier" ? (
-                  <Link to="/cashier" className="nav-link">
+                  <Link
+                    to="/cashier"
+                    className="nav-link"
+                    onClick={() => setMenuOpen(false)}
+                  >
                     {t("nav.cashier_dashbord")}
                   </Link>
                 ) : (
-                  <Link to="/account" className="nav-link">
+                  <Link
+                    to="/account"
+                    className="nav-link"
+                    onClick={() => setMenuOpen(false)}
+                  >
                     {t("nav.my_account")}
                   </Link>
                 )}
@@ -127,22 +169,21 @@ export default function Header({
                 </button>
               </>
             ) : (
-              <>
-                <Link to="/login" className="nav-login">
-                  {t("nav.login")}
-                </Link>
-
-                <Link to="/signup" className="nav-signup">
-                  {t("nav.sign_up")}
-                </Link>
-              </>
+              <Link
+                to="/login"
+                className="nav-signup"
+                onClick={() => setMenuOpen(false)}
+              >
+                Log In
+              </Link>
             )}
 
+            {/* LANGUAGE SWITCHER */}
             <div className="header-language">
               <LanguageSwitcher />
             </div>
-          </div>
 
+          </div>
         </nav>
       </div>
     </header>

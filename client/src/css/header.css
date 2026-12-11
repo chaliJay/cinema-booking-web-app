@@ -1,32 +1,38 @@
 
 /* =========================================
-   RIO CINEMA - PREMIUM HEADER
+   RIO CINEMA - HEADER
 ========================================= */
 
 .rio-header {
   width: 100%;
+  height: 82px;
   position: relative;
   z-index: 1000;
-  background: rgba(8, 8, 8, 0.97);
+  background: #080808;
   border-bottom: 1px solid rgba(232, 189, 112, 0.22);
   box-shadow: 0 5px 25px rgba(0, 0, 0, 0.35);
   box-sizing: border-box;
 }
 
-.header-inner {
-  width: 100%;
-  max-width: 1450px;
-  min-height: 82px;
-  margin: 0 auto;
-  padding: 0 5%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 30px;
+.rio-header *,
+.rio-header *::before,
+.rio-header *::after {
   box-sizing: border-box;
 }
 
-/* Branding */
+.header-inner {
+  width: 100%;
+  height: 100%;
+  padding: 0 3%;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+}
+
+/* BRAND */
+
 .rio-brand {
   display: flex;
   align-items: center;
@@ -55,26 +61,29 @@
   font-size: 20px;
   font-weight: 800;
   letter-spacing: 2px;
+  white-space: nowrap;
 }
 
 .brand-name span {
   color: #e8bd70;
 }
 
-/* Navigation */
+/* NAVIGATION */
+
 .rio-nav {
+  flex: 1;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  flex: 1;
-  gap: 25px;
+  justify-content: flex-end;
+  gap: 35px;
+  margin-left: auto;
 }
 
 .nav-main-links,
 .nav-account-links {
   display: flex;
   align-items: center;
-  gap: 25px;
+  gap: 28px;
 }
 
 .nav-link {
@@ -83,8 +92,8 @@
   text-decoration: none;
   font-size: 13px;
   font-weight: 600;
-  transition: color 0.25s ease;
   white-space: nowrap;
+  transition: color 0.25s ease;
 }
 
 .nav-link::after {
@@ -106,31 +115,21 @@
   width: 100%;
 }
 
-/* Login */
-.nav-login {
-  color: #e8bd70;
-  text-decoration: none;
-  font-size: 13px;
-  font-weight: 700;
-  transition: 0.25s ease;
-  white-space: nowrap;
-}
+/* LOG IN BUTTON */
 
-.nav-login:hover {
-  color: #ffe4ad;
-}
-
-/* Signup */
 .nav-signup {
-  padding: 11px 20px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  padding: 11px 22px;
   border-radius: 6px;
   background: linear-gradient(135deg, #f1d49b, #d6a64f);
   color: #17120a;
   text-decoration: none;
   font-size: 13px;
   font-weight: 800;
-  transition: 0.25s ease;
   white-space: nowrap;
+  transition: 0.25s ease;
 }
 
 .nav-signup:hover {
@@ -138,7 +137,8 @@
   box-shadow: 0 6px 20px rgba(232, 189, 112, 0.2);
 }
 
-/* Logged-in greeting */
+/* USER GREETING */
+
 .header-greeting {
   display: flex;
   align-items: center;
@@ -157,7 +157,8 @@
   box-shadow: 0 0 8px rgba(232, 189, 112, 0.6);
 }
 
-/* Logout */
+/* LOGOUT */
+
 .nav-logout {
   border: 1px solid rgba(232, 189, 112, 0.4);
   border-radius: 6px;
@@ -181,7 +182,8 @@
   align-items: center;
 }
 
-/* Mobile menu button */
+/* MOBILE MENU BUTTON */
+
 .mobile-menu-toggle {
   display: none;
   border: 1px solid rgba(232, 189, 112, 0.4);
@@ -193,11 +195,15 @@
   cursor: pointer;
 }
 
-/* Responsive */
+/* RESPONSIVE */
+
 @media (max-width: 950px) {
+  .rio-header {
+    height: 75px;
+  }
+
   .header-inner {
-    min-height: 75px;
-    padding: 0 4%;
+    padding: 0 5%;
   }
 
   .mobile-menu-toggle {
@@ -211,13 +217,13 @@
     left: 0;
     width: 100%;
     padding: 25px;
-    box-sizing: border-box;
     background: #101010;
     border-bottom: 1px solid rgba(232, 189, 112, 0.25);
     box-shadow: 0 15px 25px rgba(0, 0, 0, 0.4);
     flex-direction: column;
     align-items: stretch;
     gap: 25px;
+    margin: 0;
   }
 
   .rio-nav.nav-open {
@@ -240,12 +246,9 @@
   }
 
   .nav-signup,
-  .nav-login,
   .nav-logout {
     width: 100%;
-    box-sizing: border-box;
     text-align: center;
-    display: block;
   }
 
   .header-greeting {
@@ -266,128 +269,5 @@
     width: 38px;
     height: 38px;
     font-size: 23px;
-  }
-}
-
-/* =========================================
-   HEADER ALIGNMENT FIX
-========================================= */
-
-.rio-header {
-  width: 100%;
-  height: 82px;
-  min-height: 82px;
-  padding: 0 !important;
-  margin: 0;
-  box-sizing: border-box;
-  background: #080808;
-  border-bottom: 1px solid rgba(232, 189, 112, 0.22);
-}
-
-.header-inner {
-  width: 100%;
-  max-width: none;
-  height: 82px;
-  min-height: 82px;
-  margin: 0;
-  padding: 0 6%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  box-sizing: border-box;
-  gap: 25px;
-}
-
-.rio-brand {
-  margin: 0;
-  flex-shrink: 0;
-}
-
-.rio-nav {
-  flex: 1;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-left: 35px;
-  gap: 25px;
-}
-
-.nav-main-links,
-.nav-account-links {
-  display: flex;
-  align-items: center;
-  gap: 28px;
-}
-
-/* Prevent global header styles from affecting this layout */
-.rio-header * {
-  box-sizing: border-box;
-}
-
-/* Mobile */
-@media (max-width: 950px) {
-  .rio-header {
-    height: 75px;
-    min-height: 75px;
-  }
-
-  .header-inner {
-    height: 75px;
-    min-height: 75px;
-    padding: 0 5%;
-  }
-
-  .rio-nav {
-    margin-left: 0;
-  }
-}
-
-/* FINAL HEADER POSITIONING */
-
-.header-inner {
-  width: 100%;
-  max-width: none;
-  padding: 0 3%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  box-sizing: border-box;
-}
-
-.rio-brand {
-  margin-right: auto;
-  flex-shrink: 0;
-}
-
-.rio-nav {
-  flex: 0 0 auto;
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 35px;
-}
-
-.nav-main-links {
-  display: flex;
-  align-items: center;
-  gap: 30px;
-}
-
-.nav-account-links {
-  display: flex;
-  align-items: center;
-  gap: 25px;
-}
-
-/* Mobile menu remains unchanged */
-@media (max-width: 950px) {
-  .header-inner {
-    padding: 0 5%;
-  }
-
-  .rio-nav {
-    margin-left: 0;
-    width: 100%;
   }
 }
