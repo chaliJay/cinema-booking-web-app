@@ -405,3 +405,17 @@ SELECT
 FROM email_otps o
 JOIN users u ON u.id = o.user_id
 ORDER BY o.created_at DESC;
+
+//contact us 
+CREATE TABLE IF NOT EXISTS theatre_inquiries (
+    id BIGSERIAL PRIMARY KEY,
+    full_name VARCHAR(100) NOT NULL,
+    email VARCHAR(254) NOT NULL,
+    phone VARCHAR(40) NOT NULL,
+    event_type VARCHAR(80) NOT NULL,
+    preferred_date DATE NOT NULL,
+    guest_count INTEGER NOT NULL CHECK (guest_count > 0),
+    message TEXT NOT NULL,
+    status VARCHAR(20) DEFAULT 'new',
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
