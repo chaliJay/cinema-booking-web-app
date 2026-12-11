@@ -2,6 +2,9 @@
 import { useState } from "react";
 import "../css/contact.css";
 
+const API_URL =
+  import.meta.env.VITE_API_URL || "http://localhost:5000";
+
 export default function Contact() {
   const [formData, setFormData] = useState({
     name: "",
@@ -14,6 +17,8 @@ export default function Contact() {
   });
 
   const [feedback, setFeedback] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
 
   function handleChange(e) {
     const { name, value } = e.target;
@@ -24,43 +29,62 @@ export default function Contact() {
     }));
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
 
-    // Replace this with your real cinema email address.
-    const cinemaEmail = "YOUR_EMAIL@example.com";
+    setFeedback("");
+    setIsSuccess(false);
+    setIsSubmitting(true);
 
-    const subject = encodeURIComponent(
-      `RIO CINEMA - ${formData.eventType} Inquiry`
-    );
+    try {
+      const response = await fetch(
+        `${API_URL}/api/theatre-inquiries`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(formData)
+        }
+      );
 
-    const body = encodeURIComponent(`
-New Theatre Booking Inquiry
+      const result = await response.json();
 
-Customer Name: ${formData.name}
-Email: ${formData.email}
-Phone: ${formData.phone}
+      if (!response.ok) {
+        throw new Error(
+          result.message || "Could not submit your inquiry."
+        );
+      }
 
-Event Type: ${formData.eventType}
-Preferred Date: ${formData.date}
-Number of Guests: ${formData.guests}
+      setIsSuccess(true);
+      setFeedback("Booking Successful!");
 
-Message:
-${formData.message}
-    `);
+      setFormData({
+        name: "",
+        email: "",
+        phone: "",
+        eventType: "Private Screening",
+        date: "",
+        guests: "",
+        message: ""
+      });
 
-    window.location.href =
-      `mailto:${cinemaEmail}?subject=${subject}&body=${body}`;
+    } catch (error) {
+      console.error("Inquiry submission error:", error);
 
-    setFeedback(
-      "Your email application should open with your inquiry. Please send the prepared email to complete your request."
-    );
+      setIsSuccess(false);
+      setFeedback(
+        error.message || "Something went wrong. Please try again."
+      );
+
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
     <main className="contact-page">
 
-      {/* HERO SECTION */}
       <section className="contact-hero">
         <div className="contact-hero-content">
           <span className="contact-subtitle">
@@ -79,7 +103,6 @@ ${formData.message}
         </div>
       </section>
 
-      {/* CONTACT INFORMATION */}
       <section className="contact-container">
 
         <div className="contact-info">
@@ -106,7 +129,7 @@ ${formData.message}
             <div className="contact-icon">☎</div>
             <div>
               <h3>Phone</h3>
-              <p>´+358 44 3672898</p>
+              <p>+358 44 3672898</p>
             </div>
           </div>
 
@@ -114,17 +137,18 @@ ${formData.message}
             <div className="contact-icon">⌖</div>
             <div>
               <h3>Location</h3>
-              <p>Puistokatu 6 </p>
+              <p>Puistokatu 6</p>
             </div>
           </div>
 
           <div className="contact-note">
             <h3>Opening Hours</h3>
-            <p>Contact us for availability and booking inquiries.</p>
+            <p>
+              Contact us for availability and booking inquiries.
+            </p>
           </div>
         </div>
 
-        {/* THEATRE BOOKING FORM */}
         <div className="contact-form-wrapper">
 
           <span className="contact-subtitle">
@@ -139,7 +163,10 @@ ${formData.message}
             get back to you.
           </p>
 
-          <form onSubmit={handleSubmit} className="contact-form">
+          <form
+            onSubmit={handleSubmit}
+            className="contact-form"
+          >
 
             <div className="form-row">
               <div className="form-group">
@@ -151,6 +178,7 @@ ${formData.message}
                   placeholder="Enter your name"
                   value={formData.name}
                   onChange={handleChange}
+                  maxLength="100"
                   required
                 />
               </div>
@@ -192,24 +220,12 @@ ${formData.message}
                   onChange={handleChange}
                   required
                 >
-                  <option value="Private Screening">
-                    Private Screening
-                  </option>
-                  <option value="Birthday Party">
-                    Birthday Party
-                  </option>
-                  <option value="Corporate Event">
-                    Corporate Event
-                  </option>
-                  <option value="School Event">
-                    School Event
-                  </option>
-                  <option value="Special Event">
-                    Special Event
-                  </option>
-                  <option value="Other">
-                    Other
-                  </option>
+                  <option value="Private Screening">Private Screening</option>
+                  <option value="Birthday Party">Birthday Party</option>
+                  <option value="Corporate Event">Corporate Event</option>
+                  <option value="School Event">School Event</option>
+                  <option value="Special Event">Special Event</option>
+                  <option value="Other">Other</option>
                 </select>
               </div>
             </div>
@@ -259,28 +275,33 @@ ${formData.message}
               />
             </div>
 
-            <button type="submit" className="contact-submit">
-              Send Booking Inquiry →
+            <button
+              type="submit"
+              className="contact-submit"
+              disabled={isSubmitting}
+            >
+              {isSubmitting
+                ? "Sending..."
+                : "Send Booking Inquiry →"}
             </button>
 
             {feedback && (
-              <p className="contact-feedback" role="status">
+              <p
+                className="contact-feedback"
+                role="status"
+                style={{
+                  color: isSuccess ? "#4caf50" : "#ff6b6b"
+                }}
+              >
                 {feedback}
               </p>
             )}
-
-            <p className="form-disclaimer">
-              Sending an inquiry does not confirm a theatre
-              reservation. Our team will contact you to discuss
-              availability and pricing.
-            </p>
 
           </form>
         </div>
 
       </section>
 
-      {/* BOTTOM SECTION */}
       <section className="contact-bottom">
         <h2>Make Your Next Event Unforgettable</h2>
         <p>

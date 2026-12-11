@@ -115,7 +115,7 @@ export default function Header({
             </Link>
 
             <Link
-              to={contactHref}
+              to="/contact"
               className="nav-link"
               onClick={() => setMenuOpen(false)}
             >
