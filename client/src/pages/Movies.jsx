@@ -304,20 +304,28 @@ export default function Movies() {
         </section>
 
         {/* CINEMA EXPERIENCE BANNER */}
-        <section className="movies-experience">
-          <div className="experience-content">
-            <span>{t("movies.banner_eyebrow")}</span>
+        {/* CINEMA EXPERIENCE BANNER */}
+<section className="movies-experience">
+  <iframe
+    className="experience-video"
+    src="https://www.youtube.com/embed/X1aFkAkFASk?autoplay=1&mute=1&loop=1&playlist=X1aFkAkFASk&controls=0&modestbranding=1&playsinline=1"
+    title="Rio Cinema Experience"
+    allow="autoplay; encrypted-media; picture-in-picture"
+    referrerPolicy="strict-origin-when-cross-origin"
+    allowFullScreen
+  />
 
-            <h2>
-              {t("movies.banner_heading")}
-              <em> {t("movies.banner_highlight")}</em>
-            </h2>
+  <div className="experience-content">
+    <span>{t("movies.banner_eyebrow")}</span>
 
-            <p>
-              {t("movies.banner_description")}
-            </p>
-          </div>
-        </section>
+    <h2>
+      {t("movies.banner_heading")}
+      <em> {t("movies.banner_highlight")}</em>
+    </h2>
+
+    <p>{t("movies.banner_description")}</p>
+  </div>
+</section>
 
       </main>
 

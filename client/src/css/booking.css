@@ -993,3 +993,30 @@ html {
         height: 400px !important;
     }
 }
+.movies-experience {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.movies-experience .experience-video {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+
+  width: 100vw;
+  height: 56.25vw;
+
+  min-width: 100%;
+  min-height: 100%;
+
+  transform: translate(-50%, -50%);
+  border: none;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.movies-experience .experience-content {
+  position: relative;
+  z-index: 1;
+}
