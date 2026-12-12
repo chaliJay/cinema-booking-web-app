@@ -183,9 +183,10 @@ WHERE NOT EXISTS (SELECT 1 FROM seats s WHERE s.room_id = r.id);
 INSERT INTO movies (title, poster_url, trailer_url, age_rating, runtime_min)
 SELECT v.title, v.poster, '', v.age, v.mins
 FROM (VALUES
-  ('Angry Bird',  'https://a3s.fi/swift/v1/rio_cinema/angry_bird.jpg', 'K7', 118),
-  ('Dooms Days',  'https://a3s.fi/swift/v1/rio_cinema/doomsday.jpg',   'K16',  104),
-  ('Gollum', 'https://a3s.fi/swift/v1/rio_cinema/gollum.jpg',     'K18', 131)
+  ('Angry Bird',  'https://a3s.fi/swift/v1/rio_cinema/angry_bird.jpg','K7', 118),
+  ('Dooms Days',  'https://a3s.fi/swift/v1/rio_cinema/doomsday.jpg', 'K16',  104),
+  ('Hunt for Gollum', 'https://a3s.fi/swift/v1/rio_cinema/gollum.jpg', 'K18', 131),
+  ('Game of Thrones: Aegons Conquest', 'https://a3s.fi/swift/v1/rio_cinema/got_mc.jpg', 'K18', 131)
 ) AS v(title, poster, age, mins)
 WHERE NOT EXISTS (SELECT 1 FROM movies m WHERE m.title = v.title);
 
