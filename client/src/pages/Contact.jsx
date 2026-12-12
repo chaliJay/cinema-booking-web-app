@@ -1,11 +1,15 @@
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import Header from "./Header.jsx";
 import "../css/contact.css";
 
 const API_URL =
   import.meta.env.VITE_API_URL || "http://localhost:5000";
 
 export default function Contact() {
+  const { t } = useTranslation();
+
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -52,12 +56,12 @@ export default function Contact() {
 
       if (!response.ok) {
         throw new Error(
-          result.message || "Could not submit your inquiry."
+          result.message || t("contact.error")
         );
       }
 
       setIsSuccess(true);
-      setFeedback("Booking Successful!");
+      setFeedback(t("contact.success"));
 
       setFormData({
         name: "",
@@ -73,9 +77,7 @@ export default function Contact() {
       console.error("Inquiry submission error:", error);
 
       setIsSuccess(false);
-      setFeedback(
-        error.message || "Something went wrong. Please try again."
-      );
+      setFeedback(error.message || t("contact.error"));
 
     } finally {
       setIsSubmitting(false);
@@ -83,233 +85,253 @@ export default function Contact() {
   }
 
   return (
-    <main className="contact-page">
+    <>
+      <Header />
 
-      <section className="contact-hero">
-        <div className="contact-hero-content">
-          <span className="contact-subtitle">
-            WE ARE HERE FOR YOU
-          </span>
+      <main className="contact-page">
 
-          <h1>
-            Contact <span>RIO CINEMA</span>
-          </h1>
+        <section className="contact-hero">
+          <div className="contact-hero-content">
+            <span className="contact-subtitle">
+              {t("contact.hero_subtitle")}
+            </span>
 
-          <p>
-            Planning something special? Get in touch with us
-            for theatre bookings, private screenings and
-            unforgettable cinema experiences.
-          </p>
-        </div>
-      </section>
+            <h1>
+              {t("contact.title")} <span>RIO CINEMA</span>
+            </h1>
 
-      <section className="contact-container">
-
-        <div className="contact-info">
-          <span className="contact-subtitle">
-            GET IN TOUCH
-          </span>
-
-          <h2>Let's Talk</h2>
-
-          <p className="contact-description">
-            Have a question or want to arrange a special
-            cinema experience? Our team is ready to help.
-          </p>
-
-          <div className="contact-info-item">
-            <div className="contact-icon">✉</div>
-            <div>
-              <h3>Email</h3>
-              <p>admin@riocinema.fi</p>
-            </div>
+            <p>{t("contact.hero_description")}</p>
           </div>
+        </section>
 
-          <div className="contact-info-item">
-            <div className="contact-icon">☎</div>
-            <div>
-              <h3>Phone</h3>
-              <p>+358 44 3672898</p>
-            </div>
-          </div>
+        <section className="contact-container">
 
-          <div className="contact-info-item">
-            <div className="contact-icon">⌖</div>
-            <div>
-              <h3>Location</h3>
-              <p>Puistokatu 6</p>
-            </div>
-          </div>
+          <div className="contact-info">
+            <span className="contact-subtitle">
+              {t("contact.get_in_touch")}
+            </span>
 
-          <div className="contact-note">
-            <h3>Opening Hours</h3>
-            <p>
-              Contact us for availability and booking inquiries.
+            <h2>{t("contact.lets_talk")}</h2>
+
+            <p className="contact-description">
+              {t("contact.info_description")}
             </p>
+
+            <div className="contact-info-item">
+              <div className="contact-icon">✉</div>
+              <div>
+                <h3>{t("contact.email")}</h3>
+                <p>admin@riocinema.fi</p>
+              </div>
+            </div>
+
+            <div className="contact-info-item">
+              <div className="contact-icon">☎</div>
+              <div>
+                <h3>{t("contact.phone")}</h3>
+                <p>+358 44 3672898</p>
+              </div>
+            </div>
+
+            <div className="contact-info-item">
+              <div className="contact-icon">⌖</div>
+              <div>
+                <h3>{t("contact.location")}</h3>
+                <p>Puistokatu 6</p>
+              </div>
+            </div>
+
+            <div className="contact-note">
+              <h3>{t("contact.opening_hours")}</h3>
+              <p>{t("contact.opening_description")}</p>
+            </div>
           </div>
-        </div>
 
-        <div className="contact-form-wrapper">
+          <div className="contact-form-wrapper">
 
-          <span className="contact-subtitle">
-            PRIVATE THEATRE BOOKINGS
-          </span>
+            <span className="contact-subtitle">
+              {t("contact.private_bookings")}
+            </span>
 
-          <h2>Book an Entire Theatre</h2>
+            <h2>{t("contact.book_theatre")}</h2>
 
-          <p className="contact-description">
-            Make your event special with a private cinema
-            experience. Tell us about your plans and we will
-            get back to you.
-          </p>
+            <p className="contact-description">
+              {t("contact.form_description")}
+            </p>
 
-          <form
-            onSubmit={handleSubmit}
-            className="contact-form"
-          >
-
-            <div className="form-row">
-              <div className="form-group">
-                <label htmlFor="name">Full Name *</label>
-                <input
-                  id="name"
-                  type="text"
-                  name="name"
-                  placeholder="Enter your name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  maxLength="100"
-                  required
-                />
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="email">Email Address *</label>
-                <input
-                  id="email"
-                  type="email"
-                  name="email"
-                  placeholder="Enter your email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-            </div>
-
-            <div className="form-row">
-              <div className="form-group">
-                <label htmlFor="phone">Phone Number *</label>
-                <input
-                  id="phone"
-                  type="tel"
-                  name="phone"
-                  placeholder="Enter your phone number"
-                  value={formData.phone}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="eventType">Event Type *</label>
-                <select
-                  id="eventType"
-                  name="eventType"
-                  value={formData.eventType}
-                  onChange={handleChange}
-                  required
-                >
-                  <option value="Private Screening">Private Screening</option>
-                  <option value="Birthday Party">Birthday Party</option>
-                  <option value="Corporate Event">Corporate Event</option>
-                  <option value="School Event">School Event</option>
-                  <option value="Special Event">Special Event</option>
-                  <option value="Other">Other</option>
-                </select>
-              </div>
-            </div>
-
-            <div className="form-row">
-              <div className="form-group">
-                <label htmlFor="date">Preferred Date *</label>
-                <input
-                  id="date"
-                  type="date"
-                  name="date"
-                  min={new Date().toISOString().split("T")[0]}
-                  value={formData.date}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="guests">Number of Guests *</label>
-                <input
-                  id="guests"
-                  type="number"
-                  name="guests"
-                  placeholder="Number of guests"
-                  min="1"
-                  value={formData.guests}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-            </div>
-
-            <div className="form-group">
-              <label htmlFor="message">
-                Tell Us About Your Event *
-              </label>
-
-              <textarea
-                id="message"
-                name="message"
-                placeholder="Tell us what you are planning..."
-                rows="5"
-                value={formData.message}
-                onChange={handleChange}
-                required
-              />
-            </div>
-
-            <button
-              type="submit"
-              className="contact-submit"
-              disabled={isSubmitting}
+            <form
+              onSubmit={handleSubmit}
+              className="contact-form"
             >
-              {isSubmitting
-                ? "Sending..."
-                : "Send Booking Inquiry →"}
-            </button>
 
-            {feedback && (
-              <p
-                className="contact-feedback"
-                role="status"
-                style={{
-                  color: isSuccess ? "#4caf50" : "#ff6b6b"
-                }}
+              <div className="form-row">
+                <div className="form-group">
+                  <label htmlFor="name">
+                    {t("contact.full_name")} *
+                  </label>
+                  <input
+                    id="name"
+                    type="text"
+                    name="name"
+                    placeholder={t("contact.name_placeholder")}
+                    value={formData.name}
+                    onChange={handleChange}
+                    maxLength="100"
+                    required
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="email">
+                    {t("contact.email_address")} *
+                  </label>
+                  <input
+                    id="email"
+                    type="email"
+                    name="email"
+                    placeholder={t("contact.email_placeholder")}
+                    value={formData.email}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="form-row">
+                <div className="form-group">
+                  <label htmlFor="phone">
+                    {t("contact.phone_number")} *
+                  </label>
+                  <input
+                    id="phone"
+                    type="tel"
+                    name="phone"
+                    placeholder={t("contact.phone_placeholder")}
+                    value={formData.phone}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="eventType">
+                    {t("contact.event_type")} *
+                  </label>
+                  <select
+                    id="eventType"
+                    name="eventType"
+                    value={formData.eventType}
+                    onChange={handleChange}
+                    required
+                  >
+                    <option value="Private Screening">
+                      {t("contact.private_screening")}
+                    </option>
+                    <option value="Birthday Party">
+                      {t("contact.birthday_party")}
+                    </option>
+                    <option value="Corporate Event">
+                      {t("contact.corporate_event")}
+                    </option>
+                    <option value="School Event">
+                      {t("contact.school_event")}
+                    </option>
+                    <option value="Special Event">
+                      {t("contact.special_event")}
+                    </option>
+                    <option value="Other">
+                      {t("contact.other")}
+                    </option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="form-row">
+                <div className="form-group">
+                  <label htmlFor="date">
+                    {t("contact.preferred_date")} *
+                  </label>
+                  <input
+                    id="date"
+                    type="date"
+                    name="date"
+                    min={new Date().toISOString().split("T")[0]}
+                    value={formData.date}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="guests">
+                    {t("contact.number_guests")} *
+                  </label>
+                  <input
+                    id="guests"
+                    type="number"
+                    name="guests"
+                    placeholder={t("contact.guests_placeholder")}
+                    min="1"
+                    value={formData.guests}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="message">
+                  {t("contact.event_message")} *
+                </label>
+
+                <textarea
+                  id="message"
+                  name="message"
+                  placeholder={t("contact.message_placeholder")}
+                  rows="5"
+                  value={formData.message}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="contact-submit"
+                disabled={isSubmitting}
               >
-                {feedback}
+                {isSubmitting
+                  ? t("contact.sending")
+                  : t("contact.send_inquiry")}
+              </button>
+
+              {feedback && (
+                <p
+                  className="contact-feedback"
+                  role="status"
+                  style={{
+                    color: isSuccess ? "#4caf50" : "#ff6b6b"
+                  }}
+                >
+                  {feedback}
+                </p>
+              )}
+
+              <p className="form-disclaimer">
+                {t("contact.disclaimer")}
               </p>
-            )}
 
-          </form>
-        </div>
+            </form>
+          </div>
 
-      </section>
+        </section>
 
-      <section className="contact-bottom">
-        <h2>Make Your Next Event Unforgettable</h2>
-        <p>
-          Your private cinema experience starts with a conversation.
-          Contact RIO CINEMA today.
-        </p>
-      </section>
+        <section className="contact-bottom">
+          <h2>{t("contact.bottom_heading")}</h2>
+          <p>{t("contact.bottom_description")}</p>
+        </section>
 
-    </main>
+      </main>
+    </>
   );
 }

@@ -121,7 +121,50 @@
   "date_unavailable": "Päivämäärä ei saatavilla",
   "unable_to_load": "Tilisi lataaminen epäonnistui.",
   "log_out": "Kirjaudu ulos"
+},
+
+"contact": {
+  "hero_subtitle": "OLEMME TÄÄLLÄ SINUA VARTEN",
+  "title": "Ota yhteyttä",
+  "hero_description": "Suunnitteletko jotain erityistä? Ota yhteyttä teatterivarauksia, yksityisnäytöksiä ja unohtumattomia elokuvaelämyksiä varten.",
+  "get_in_touch": "OTA YHTEYTTÄ",
+  "lets_talk": "Keskustellaan",
+  "info_description": "Onko sinulla kysyttävää tai haluatko järjestää erityisen elokuvaelämyksen? Tiimimme auttaa mielellään.",
+  "email": "Sähköposti",
+  "phone": "Puhelin",
+  "location": "Sijainti",
+  "opening_hours": "Aukioloajat",
+  "opening_description": "Ota yhteyttä saatavuuden ja varausten tiedustelua varten.",
+  "private_bookings": "YKSITYISNÄYTÖKSET",
+  "book_theatre": "Varaa koko elokuvateatteri",
+  "form_description": "Tee tapahtumastasi erityinen yksityisellä elokuvateatterikokemuksella. Kerro meille suunnitelmistasi, niin otamme sinuun yhteyttä.",
+  "full_name": "Koko nimi",
+  "name_placeholder": "Kirjoita nimesi",
+  "email_address": "Sähköpostiosoite",
+  "email_placeholder": "Kirjoita sähköpostiosoitteesi",
+  "phone_number": "Puhelinnumero",
+  "phone_placeholder": "Kirjoita puhelinnumerosi",
+  "event_type": "Tapahtuman tyyppi",
+  "private_screening": "Yksityisnäytös",
+  "birthday_party": "Syntymäpäiväjuhlat",
+  "corporate_event": "Yritystapahtuma",
+  "school_event": "Koulutapahtuma",
+  "special_event": "Erikoistapahtuma",
+  "other": "Muu",
+  "preferred_date": "Toivottu päivämäärä",
+  "number_guests": "Vieraiden määrä",
+  "guests_placeholder": "Vieraiden määrä",
+  "event_message": "Kerro tapahtumastasi",
+  "message_placeholder": "Kerro meille suunnitelmistasi...",
+  "sending": "Lähetetään...",
+  "send_inquiry": "Lähetä varauskysely →",
+  "success": "Varauskysely lähetettiin onnistuneesti!",
+  "error": "Jokin meni pieleen. Yritä uudelleen.",
+  "disclaimer": "Tiimimme ottaa sinuun yhteyttä kyselyysi liittyen.",
+  "bottom_heading": "Tee seuraavasta tapahtumastasi unohtumaton",
+  "bottom_description": "Yksityinen elokuvateatterielämyksesi alkaa keskustelusta. Ota yhteyttä RIO CINEMAAN jo tänään."
 }
+
 
   
 }

@@ -120,7 +120,50 @@
   "date_unavailable": "Date unavailable",
   "unable_to_load": "Unable to load your account.",
   "log_out": "Log Out"
+},
+
+"contact": {
+  "hero_subtitle": "WE ARE HERE FOR YOU",
+  "title": "Contact",
+  "hero_description": "Planning something special? Get in touch with us for theatre bookings, private screenings and unforgettable cinema experiences.",
+  "get_in_touch": "GET IN TOUCH",
+  "lets_talk": "Let's Talk",
+  "info_description": "Have a question or want to arrange a special cinema experience? Our team is ready to help.",
+  "email": "Email",
+  "phone": "Phone",
+  "location": "Location",
+  "opening_hours": "Opening Hours",
+  "opening_description": "Contact us for availability and booking inquiries.",
+  "private_bookings": "PRIVATE THEATRE BOOKINGS",
+  "book_theatre": "Book an Entire Theatre",
+  "form_description": "Make your event special with a private cinema experience. Tell us about your plans and we will get back to you.",
+  "full_name": "Full Name",
+  "name_placeholder": "Enter your name",
+  "email_address": "Email Address",
+  "email_placeholder": "Enter your email",
+  "phone_number": "Phone Number",
+  "phone_placeholder": "Enter your phone number",
+  "event_type": "Event Type",
+  "private_screening": "Private Screening",
+  "birthday_party": "Birthday Party",
+  "corporate_event": "Corporate Event",
+  "school_event": "School Event",
+  "special_event": "Special Event",
+  "other": "Other",
+  "preferred_date": "Preferred Date",
+  "number_guests": "Number of Guests",
+  "guests_placeholder": "Number of guests",
+  "event_message": "Tell Us About Your Event",
+  "message_placeholder": "Tell us what you are planning...",
+  "sending": "Sending...",
+  "send_inquiry": "Send Booking Inquiry →",
+  "success": "Booking inquiry submitted successfully!",
+  "error": "Something went wrong. Please try again.",
+  "disclaimer": "Our team will contact you regarding your inquiry.",
+  "bottom_heading": "Make Your Next Event Unforgettable",
+  "bottom_description": "Your private cinema experience starts with a conversation. Contact RIO CINEMA today."
 }
+
 }
 
 
