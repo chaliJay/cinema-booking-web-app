@@ -66,11 +66,7 @@ export default function Header({
           className="rio-brand"
           onClick={() => setMenuOpen(false)}
         >
-          <span className="brand-icon">R</span>
-
-          <span className="brand-name">
-            RIO <span>CINEMA</span>
-          </span>
+            <img src="rio_cinema_logo.png" alt="rio_logo" width="80" height="80"></img>
         </Link>
 
         {/* MOBILE MENU BUTTON */}
