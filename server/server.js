@@ -2146,6 +2146,90 @@ function priceTickets({ basePrice, isFirstShowing, ticketTypes, paidTicketCount 
 }
 
 require("./adminRoutes")(app, pool, getUserFromRequest);
+
+// =====================================
+// ADMIN: THEATRE BOOKING INQUIRIES
+// =====================================
+
+async function requireTheatreInquiryAdmin(req, res, next) {
+    try {
+        const user = await getUserFromRequest(req);
+
+        if (!user) {
+            return res.status(401).json({ error: "Please log in first." });
+        }
+
+        if (user.role !== "admin") {
+            return res.status(403).json({ error: "Admin permission required." });
+        }
+
+        req.adminUser = user;
+        return next();
+    } catch (error) {
+        console.error("Theatre inquiry admin authorization error:", error);
+        return res.status(500).json({ error: "Authorization error." });
+    }
+}
+
+// Return all theatre inquiries to the admin dashboard.
+app.get("/api/admin/theatre-inquiries", requireTheatreInquiryAdmin, async (req, res) => {
+    try {
+        const result = await pool.query(
+            `SELECT
+                id,
+                full_name,
+                email,
+                phone,
+                event_type,
+                preferred_date,
+                guest_count,
+                message,
+                status
+             FROM theatre_inquiries
+             ORDER BY id DESC`
+        );
+
+        return res.json(result.rows);
+    } catch (error) {
+        console.error("Load theatre inquiries error:", error);
+        return res.status(500).json({ error: "Could not load theatre inquiries." });
+    }
+});
+
+// Allow the admin to update an inquiry's progress.
+app.put("/api/admin/theatre-inquiries/:id/status", requireTheatreInquiryAdmin, async (req, res) => {
+    try {
+        const inquiryId = Number(req.params.id);
+        const { status } = req.body || {};
+        const allowedStatuses = ["pending", "contacted", "confirmed", "rejected"];
+
+        if (!Number.isInteger(inquiryId) || inquiryId < 1) {
+            return res.status(400).json({ error: "Invalid inquiry ID." });
+        }
+
+        if (!allowedStatuses.includes(status)) {
+            return res.status(400).json({ error: "Invalid inquiry status." });
+        }
+
+        const result = await pool.query(
+            `UPDATE theatre_inquiries
+             SET status = $1
+             WHERE id = $2
+             RETURNING id, status`,
+            [status, inquiryId]
+        );
+
+        if (result.rows.length === 0) {
+            return res.status(404).json({ error: "Theatre inquiry not found." });
+        }
+
+        return res.json({ success: true, inquiry: result.rows[0] });
+    } catch (error) {
+        console.error("Update theatre inquiry status error:", error);
+        return res.status(500).json({ error: "Could not update inquiry status." });
+    }
+});
+
 // =====================================
 // THEATRE BOOKING INQUIRIES
 // =====================================

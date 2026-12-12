@@ -35,17 +35,21 @@ const Empty = ({ text }) => <p className="ap-empty">{text}</p>;
 // ---------- main ----------
 export default function AdminPanel() {
   const [tab, setTab] = useState("dashboard");
-  const [data, setData] = useState({ movies: [], rooms: [], shows: [], bookings: [], stats: null });
+  const [data, setData] = useState({ movies: [], rooms: [], shows: [], bookings: [], inquiries: [], stats: null });
   const [error, setError] = useState("");
   const { t } = useTranslation()
 
   const reload = useCallback(async () => {
     try {
-      const [movies, rooms, shows, bookings, stats] = await Promise.all([
-        call("/movies"), call("/admin/rooms"), call("/admin/shows"),
-        call("/admin/reservations"), call("/admin/dashboard"),
+      const [movies, rooms, shows, bookings, stats, inquiries] = await Promise.all([
+        call("/movies"),
+        call("/admin/rooms"),
+        call("/admin/shows"),
+        call("/admin/reservations"),
+        call("/admin/dashboard"),
+        call("/admin/theatre-inquiries"),
       ]);
-      setData({ movies, rooms, shows, bookings, stats });
+      setData({ movies, rooms, shows, bookings, stats, inquiries });
       setError("");
     } catch (e) { setError(e.message); }
   }, []);
@@ -67,15 +71,19 @@ export default function AdminPanel() {
   const tabs = [
     ["dashboard", "Dashboard"], ["movies", "Movies"], ["rooms", "Rooms & Seats"],
     ["shows", "Showtimes"], ["bookings", "Reservations"],
+    ["inquiries", "Theatre Inquiries"],
   ];
 
   return (
     <div className="ap-root">
       <div className="ap-nav">
-        <h1>Cinema Admin</h1>
-        <button onClick={() => {window.location.href = "/home"}} className="ap-nav-btn">
-            Home
-          </button>
+        <Link to="/" className="ap-brand-link" aria-label="Rio Cinema home">
+          <span className="ap-brand-mark">R</span>
+          <span className="ap-brand-copy">
+            <strong>RIO CINEMA</strong>
+            <small>ADMIN CONSOLE</small>
+          </span>
+        </Link>
         {tabs.map(([id, label]) => (
           <button key={id} onClick={() => setTab(id)} className={`ap-nav-btn ${tab === id ? "ap-active" : ""}`}>
             {label}
@@ -91,6 +99,7 @@ export default function AdminPanel() {
         {tab === "rooms" && <Rooms rooms={data.rooms} act={act} />}
         {tab === "shows" && <Shows {...data} act={act} />}
         {tab === "bookings" && <Bookings shows={data.shows} bookings={data.bookings} />}
+        {tab === "inquiries" && <TheatreInquiries inquiries={data.inquiries} act={act} />}
       </div>
     </div>
   );
@@ -337,3 +346,79 @@ function Bookings({ shows, bookings }) {
     </div>
   );
 }
+
+// ---------- Theatre booking inquiries ----------
+function TheatreInquiries({ inquiries, act }) {
+  const statusLabels = {
+    pending: "Pending",
+    contacted: "Contacted",
+    confirmed: "Confirmed",
+    rejected: "Rejected",
+  };
+
+  const formatPreferredDate = (value) => {
+    if (!value) return "—";
+    const dateOnly = String(value).slice(0, 10);
+    const date = new Date(`${dateOnly}T00:00:00`);
+    return Number.isNaN(date.getTime())
+      ? dateOnly
+      : date.toLocaleDateString("fi-FI", { dateStyle: "long" });
+  };
+
+  const updateStatus = (inquiry, status) => {
+    if (status === inquiry.status) return;
+    act(() => call(`/admin/theatre-inquiries/${inquiry.id}/status`, "PUT", { status }));
+  };
+
+  return (
+    <div className="ap-stack">
+      <div className="ap-between">
+        <h2 className="ap-title">Theatre Inquiries</h2>
+        <span className="ap-muted">{inquiries.length} total</span>
+      </div>
+
+      {inquiries.length === 0 && (
+        <Card><Empty text="No theatre booking inquiries have been submitted yet." /></Card>
+      )}
+
+      {inquiries.map((inquiry) => (
+        <Card key={inquiry.id}>
+          <div className="ap-stack">
+            <div className="ap-between">
+              <div>
+                <h3 className="ap-subtitle">Inquiry #{inquiry.id} – {inquiry.full_name}</h3>
+                <p className="ap-muted">{inquiry.event_type}</p>
+              </div>
+              <Field label="Inquiry status">
+                <select
+                  className="ap-input"
+                  value={inquiry.status || "pending"}
+                  onChange={(event) => updateStatus(inquiry, event.target.value)}
+                >
+                  {Object.entries(statusLabels).map(([value, label]) => (
+                    <option key={value} value={value}>{label}</option>
+                  ))}
+                </select>
+              </Field>
+            </div>
+
+            <div className="ap-grid ap-grid-2">
+              <p><b>Email:</b> <a href={`mailto:${inquiry.email}`}>{inquiry.email}</a></p>
+              <p><b>Phone:</b> <a href={`tel:${inquiry.phone}`}>{inquiry.phone}</a></p>
+              <p><b>Preferred date:</b> {formatPreferredDate(inquiry.preferred_date)}</p>
+              <p><b>Number of guests:</b> {inquiry.guest_count}</p>
+            </div>
+
+            <div>
+              <p className="ap-label">Customer message</p>
+              <p className="ap-muted" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+                {inquiry.message}
+              </p>
+            </div>
+          </div>
+        </Card>
+      ))}
+    </div>
+  );
+}
+
