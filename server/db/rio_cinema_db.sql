@@ -420,3 +420,8 @@ CREATE TABLE IF NOT EXISTS theatre_inquiries (
     status VARCHAR(20) DEFAULT 'new',
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+ALTER TABLE bookings
+  ADD COLUMN IF NOT EXISTS ticket_email_status VARCHAR(20) NOT NULL DEFAULT 'pending',
+  ADD COLUMN IF NOT EXISTS ticket_email_attempted_at TIMESTAMPTZ,
+  ADD COLUMN IF NOT EXISTS ticket_email_sent_at TIMESTAMPTZ;
