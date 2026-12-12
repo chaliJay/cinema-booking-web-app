@@ -163,6 +163,41 @@
   "disclaimer": "Tiimimme ottaa sinuun yhteyttä kyselyysi liittyen.",
   "bottom_heading": "Tee seuraavasta tapahtumastasi unohtumaton",
   "bottom_description": "Yksityinen elokuvateatterielämyksesi alkaa keskustelusta. Ota yhteyttä RIO CINEMAAN jo tänään."
+},
+
+"about": {
+  "our_story": "MEIDÄN TARINAMME",
+  "hero_title": "ENEMMÄN KUIN VAIN",
+  "hero_title_highlight": "ELOKUVA.",
+  "hero_description": "Tervetuloa Rio Cinemaan, jossa jokaisesta tarinasta syntyy unohtumaton elämys.",
+  "explore_movies": "Tutustu elokuviin",
+  "who_we_are": "KEITÄ ME OLEMME",
+  "welcome_to": "Tervetuloa",
+  "rio_cinema": "Rio Cinemaan",
+  "intro_paragraph_one": "Rio Cinemassa uskomme, että elokuvat ovat enemmän kuin viihdettä. Ne tuovat ihmisiä yhteen, herättävät tunteita ja luovat unohtumattomia muistoja.",
+  "intro_paragraph_two": "Tavoitteenamme on tehdä elokuvien löytämisestä, näytösaikojen valitsemisesta ja lippujen varaamisesta helppoa ja mukavaa. Piditpä sitten toiminnasta, komediasta, draamasta tai seikkailusta, meiltä löytyy aina jotain kiinnostavaa.",
+  "discover_movies": "Tutustu elokuviimme",
+  "what_drives_us": "MIKÄ MEITÄ OHJAA",
+  "mission_vision_title": "Missiomme ja visiomme",
+  "mission_vision_description": "Parempien elokuvaelämysten luominen kaikille.",
+  "mission_title": "Missiomme",
+  "mission_description": "Tehdä elokuvalippujen varaamisesta helppoa, saavutettavaa ja miellyttävää tarjoamalla sujuva kokemus elokuvan löytämisestä paikan varaamiseen.",
+  "vision_title": "Visiomme",
+  "vision_description": "Luoda elokuvaelämys, jossa teknologia ja viihde yhdistyvät ja tekevät jokaisesta elokuvakäynnistä erityisen.",
+  "values_title": "Arvomme",
+  "values_description": "Uskomme yksinkertaisuuteen, asiakastyytyväisyyteen, innovaatioihin ja unohtumattomien elokuvaelämysten luomiseen.",
+  "rio_experience": "RIO-ELÄMYS",
+  "why_choose": "Miksi valita",
+  "feature_one_title": "Helppo verkkoajanvaraus",
+  "feature_one_description": "Tutustu elokuviin, valitse näytösajat ja varaa paikkasi helposti.",
+  "feature_two_title": "Sinun paikkasi, sinun valintasi",
+  "feature_two_description": "Valitse haluamasi istumapaikat ja nauti henkilökohtaisesta varauskokemuksesta.",
+  "feature_three_title": "Elokuvia kaikille",
+  "feature_three_description": "Tutustu eri genreihin ja löydä seuraava suosikkielokuvasi.",
+  "next_movie_starts": "SEURAAVA ELOKUVASI ALKAA TÄSTÄ",
+  "ready_for": "Oletko valmis",
+  "final_description": "Löydä seuraava suosikkielokuvasi ja varaa liput jo tänään.",
+  "browse_movies": "Selaa elokuvia"
 }
 
 

@@ -1,11 +1,13 @@
 
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import Header from "./Header.jsx";
 import Footer from "./Footer.jsx";
 import "../css/about.css";
 
 export default function About() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   return (
     <>
@@ -22,25 +24,22 @@ export default function About() {
 
           <div className="about-hero-content">
             <span className="about-tag">
-              OUR STORY
+              {t("about.our_story")}
             </span>
 
             <h1>
-              MORE THAN JUST
+              {t("about.hero_title")}
               <br />
-              <span>A MOVIE.</span>
+              <span>{t("about.hero_title_highlight")}</span>
             </h1>
 
-            <p>
-              Welcome to Rio Cinema, where every story
-              becomes an unforgettable experience.
-            </p>
+            <p>{t("about.hero_description")}</p>
 
             <button
               className="about-primary-btn"
               onClick={() => navigate("/movies")}
             >
-              Explore Movies →
+              {t("about.explore_movies")} →
             </button>
           </div>
         </section>
@@ -57,35 +56,24 @@ export default function About() {
 
           <div className="about-intro-content">
             <span className="about-tag">
-              WHO WE ARE
+              {t("about.who_we_are")}
             </span>
 
             <h2>
-              Welcome to
+              {t("about.welcome_to")}
               <br />
-              <span>Rio Cinema</span>
+              <span>{t("about.rio_cinema")}</span>
             </h2>
 
-            <p>
-              At Rio Cinema, we believe movies are more
-              than entertainment. They bring people
-              together, create emotions, and build
-              unforgettable memories.
-            </p>
+            <p>{t("about.intro_paragraph_one")}</p>
 
-            <p>
-              Our goal is to make discovering movies,
-              choosing showtimes, and booking tickets
-              simple and enjoyable. Whether you love
-              action, comedy, drama, or adventure,
-              there is always something waiting for you.
-            </p>
+            <p>{t("about.intro_paragraph_two")}</p>
 
             <button
               className="about-secondary-btn"
               onClick={() => navigate("/movies")}
             >
-              Discover Our Movies →
+              {t("about.discover_movies")} →
             </button>
           </div>
 
@@ -95,50 +83,34 @@ export default function About() {
         <section className="about-values">
 
           <div className="about-section-heading">
-            <span className="about-tag">WHAT DRIVES US</span>
-            <h2>Our Mission & Vision</h2>
-            <p>
-              Creating a better movie experience for
-              everyone.
-            </p>
+            <span className="about-tag">
+              {t("about.what_drives_us")}
+            </span>
+            <h2>{t("about.mission_vision_title")}</h2>
+            <p>{t("about.mission_vision_description")}</p>
           </div>
 
           <div className="about-value-container">
 
             <div className="about-value-card">
               <div className="about-value-icon">🎯</div>
-              <h3>Our Mission</h3>
-              <p>
-                To make movie booking easy, accessible,
-                and enjoyable by providing a smooth
-                experience from discovering a movie
-                to booking your seat.
-              </p>
+              <h3>{t("about.mission_title")}</h3>
+              <p>{t("about.mission_description")}</p>
             </div>
 
             <div className="about-value-card">
               <div className="about-value-icon">🌟</div>
-              <h3>Our Vision</h3>
-              <p>
-                To create a cinema experience where
-                technology and entertainment come
-                together, making every movie visit
-                special.
-              </p>
+              <h3>{t("about.vision_title")}</h3>
+              <p>{t("about.vision_description")}</p>
             </div>
 
             <div className="about-value-card">
               <div className="about-value-icon">❤️</div>
-              <h3>Our Values</h3>
-              <p>
-                We believe in simplicity, customer
-                satisfaction, innovation, and making
-                every movie experience memorable.
-              </p>
+              <h3>{t("about.values_title")}</h3>
+              <p>{t("about.values_description")}</p>
             </div>
 
           </div>
-
         </section>
 
         {/* WHY CHOOSE US */}
@@ -146,45 +118,36 @@ export default function About() {
 
           <div className="about-why-content">
             <span className="about-tag">
-              THE RIO EXPERIENCE
+              {t("about.rio_experience")}
             </span>
 
             <h2>
-              Why Choose
+              {t("about.why_choose")}
               <br />
-              <span>Rio Cinema?</span>
+              <span>{t("about.rio_cinema")}</span>
             </h2>
 
             <div className="about-feature">
               <span>01</span>
               <div>
-                <h3>Easy Online Booking</h3>
-                <p>
-                  Discover movies, select showtimes,
-                  and reserve your seats easily.
-                </p>
+                <h3>{t("about.feature_one_title")}</h3>
+                <p>{t("about.feature_one_description")}</p>
               </div>
             </div>
 
             <div className="about-feature">
               <span>02</span>
               <div>
-                <h3>Your Seat, Your Choice</h3>
-                <p>
-                  Choose the seats you want and
-                  enjoy a personalized booking experience.
-                </p>
+                <h3>{t("about.feature_two_title")}</h3>
+                <p>{t("about.feature_two_description")}</p>
               </div>
             </div>
 
             <div className="about-feature">
               <span>03</span>
               <div>
-                <h3>Movies for Everyone</h3>
-                <p>
-                  Explore different genres and discover
-                  your next favourite movie.
-                </p>
+                <h3>{t("about.feature_three_title")}</h3>
+                <p>{t("about.feature_three_description")}</p>
               </div>
             </div>
 
@@ -202,25 +165,22 @@ export default function About() {
         {/* FINAL CTA */}
         <section className="about-cta">
           <span className="about-tag">
-            YOUR NEXT MOVIE STARTS HERE
+            {t("about.next_movie_starts")}
           </span>
 
           <h2>
-            Ready for the
+            {t("about.ready_for")}
             <br />
-            <span>Rio Experience?</span>
+            <span>{t("about.rio_experience")}</span>
           </h2>
 
-          <p>
-            Find your next favourite movie and book
-            your tickets today.
-          </p>
+          <p>{t("about.final_description")}</p>
 
           <button
             className="about-primary-btn"
             onClick={() => navigate("/movies")}
           >
-            Browse Movies →
+            {t("about.browse_movies")} →
           </button>
         </section>
 

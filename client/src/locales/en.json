@@ -162,7 +162,43 @@
   "disclaimer": "Our team will contact you regarding your inquiry.",
   "bottom_heading": "Make Your Next Event Unforgettable",
   "bottom_description": "Your private cinema experience starts with a conversation. Contact RIO CINEMA today."
+},
+
+"about": {
+  "our_story": "OUR STORY",
+  "hero_title": "MORE THAN JUST",
+  "hero_title_highlight": "A MOVIE.",
+  "hero_description": "Welcome to Rio Cinema, where every story becomes an unforgettable experience.",
+  "explore_movies": "Explore Movies",
+  "who_we_are": "WHO WE ARE",
+  "welcome_to": "Welcome to",
+  "rio_cinema": "Rio Cinema",
+  "intro_paragraph_one": "At Rio Cinema, we believe movies are more than entertainment. They bring people together, create emotions, and build unforgettable memories.",
+  "intro_paragraph_two": "Our goal is to make discovering movies, choosing showtimes, and booking tickets simple and enjoyable. Whether you love action, comedy, drama, or adventure, there is always something waiting for you.",
+  "discover_movies": "Discover Our Movies",
+  "what_drives_us": "WHAT DRIVES US",
+  "mission_vision_title": "Our Mission & Vision",
+  "mission_vision_description": "Creating a better movie experience for everyone.",
+  "mission_title": "Our Mission",
+  "mission_description": "To make movie booking easy, accessible, and enjoyable by providing a smooth experience from discovering a movie to booking your seat.",
+  "vision_title": "Our Vision",
+  "vision_description": "To create a cinema experience where technology and entertainment come together, making every movie visit special.",
+  "values_title": "Our Values",
+  "values_description": "We believe in simplicity, customer satisfaction, innovation, and making every movie experience memorable.",
+  "rio_experience": "THE RIO EXPERIENCE",
+  "why_choose": "Why Choose",
+  "feature_one_title": "Easy Online Booking",
+  "feature_one_description": "Discover movies, select showtimes, and reserve your seats easily.",
+  "feature_two_title": "Your Seat, Your Choice",
+  "feature_two_description": "Choose the seats you want and enjoy a personalized booking experience.",
+  "feature_three_title": "Movies for Everyone",
+  "feature_three_description": "Explore different genres and discover your next favourite movie.",
+  "next_movie_starts": "YOUR NEXT MOVIE STARTS HERE",
+  "ready_for": "Ready for the",
+  "final_description": "Find your next favourite movie and book your tickets today.",
+  "browse_movies": "Browse Movies"
 }
+
 
 }
 
