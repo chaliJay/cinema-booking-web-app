@@ -406,7 +406,7 @@ FROM email_otps o
 JOIN users u ON u.id = o.user_id
 ORDER BY o.created_at DESC;
 
-//contact us 
+--contact us 
 CREATE TABLE IF NOT EXISTS theatre_inquiries (
     id BIGSERIAL PRIMARY KEY,
     full_name VARCHAR(100) NOT NULL,
