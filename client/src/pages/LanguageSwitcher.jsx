@@ -1,21 +1,28 @@
+
 import { useTranslation } from "react-i18next";
 import "../css/languageSwitcher.css";
 
-
 export default function LanguageSwitcher() {
   const { i18n } = useTranslation();
-  const isEnglish = i18n.resolvedLanguage === "en";
 
-  const toggle = () => i18n.changeLanguage(isEnglish ? "fi" : "en");
+  const currentLanguage = (i18n.resolvedLanguage || i18n.language || "en")
+    .split("-")[0];
+
+  const isEnglish = currentLanguage === "en";
+
+  async function toggleLanguage() {
+    const nextLanguage = isEnglish ? "fi" : "en";
+    await i18n.changeLanguage(nextLanguage);
+  }
 
   return (
     <button
       type="button"
       role="switch"
       aria-checked={isEnglish}
-      aria-label={isEnglish ? "Switch to Finnish" : "Vaihda englanniksi"}
+      aria-label={isEnglish ? "Switch to Finnish" : "Switch to English"}
       className={`lang-switch ${isEnglish ? "is-en" : "is-fi"}`}
-      onClick={toggle}
+      onClick={toggleLanguage}
     >
       <span className="lang-switch__label">FI</span>
       <span className="lang-switch__label">EN</span>

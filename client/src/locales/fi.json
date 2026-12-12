@@ -72,5 +72,57 @@
     "banner_heading": "Jokainen elokuva ansaitsee",
     "banner_highlight": "suuren valkokankaan.",
     "banner_description": "Valmistaudu unohtumattomiin tarinoihin, upeisiin hetkiin ja Rio Cineman taikaan."
-  }
+  },
+
+"account": {
+  "loading": "Ladataan Rio Cineman tiliäsi...",
+  "load_error": "Tilisi lataaminen epäonnistui.",
+  "unable_to_load": "Tilin lataaminen epäonnistui",
+  "try_again": "Yritä uudelleen",
+  "membership": "RIO CINEMA -JÄSENYYS",
+  "title": "Oma tili",
+  "welcome_back": "Tervetuloa takaisin, {{name}}.",
+  "welcome_description": "Kaikki elokuvakokemuksesi yhdessä paikassa.",
+  "personal_information": "Henkilötiedot",
+  "registered_details": "Rekisteröidyn tilisi tiedot",
+  "full_name": "KOKO NIMI",
+  "email_address": "SÄHKÖPOSTIOSOITE",
+  "total_bookings": "VARAUKSET YHTEENSÄ",
+  "upcoming_movies": "TULEVAT ELOKUVAT",
+  "previous_bookings": "AIEMMAT VARAUKSET",
+  "activity": "ELOKUVATEATTERITOIMINTASI",
+  "my_bookings": "Omat varaukset",
+  "booking_description": "Seuraa elokuvalippujasi ja varauksiasi.",
+  "browse_movies": "Selaa elokuvia",
+  "upcoming": "Tulevat",
+  "previous": "Aiemmat",
+  "all": "Kaikki",
+  "no_upcoming": "Ei tulevia varauksia",
+  "no_previous": "Ei aiempia varauksia",
+  "no_bookings": "Ei vielä varauksia",
+  "empty_description": "Elokuvavarauksesi näkyvät täällä, kun olet tehnyt ensimmäisen varauksesi.",
+  "explore_movies": "Tutustu elokuviin",
+  "booking": "VARAUS",
+  "cancelled": "Peruutettu",
+  "completed": "Päättynyt",
+  "upcoming_status": "Tulossa",
+  "date": "PÄIVÄMÄÄRÄ",
+  "time": "AIKA",
+  "theater": "TEATTERI",
+  "room": "SALI",
+  "seats": "ISTUIMET",
+  "tickets": "LIPUT",
+  "payment": "MAKSU",
+  "total": "YHTEENSÄ",
+  "not_paid": "Ei maksettu",
+  "paid": "Maksettu",
+  "pending": "Odottaa",
+  "failed": "Epäonnistui",
+  "date_unavailable": "Päivämäärä ei saatavilla",
+  "unable_to_load": "Tilisi lataaminen epäonnistui.",
+  "log_out": "Kirjaudu ulos"
 }
+
+  
+}
+

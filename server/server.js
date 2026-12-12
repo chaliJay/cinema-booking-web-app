@@ -1172,6 +1172,84 @@ app.get("/api/auth/me", async (req, res) => {
 
 
 // =====================================
+// CUSTOMER ACCOUNT: BOOKING HISTORY
+// =====================================
+
+app.get("/api/account/bookings", async (req, res) => {
+    try {
+        const user = await getUserFromRequest(req);
+
+        if (!user) {
+            return res.status(401).json({
+                error: "Please log in to view your bookings."
+            });
+        }
+
+        const result = await pool.query(`
+            SELECT
+                b.id AS booking_id,
+                b.status AS booking_status,
+                b.total_price,
+                b.created_at,
+                sh.start_at,
+                m.title AS movie_title,
+                th.name AS theater_name,
+                r.name AS room_name,
+
+                COALESCE(t.ticket_count, 0)::int AS ticket_count,
+                COALESCE(t.seats, '') AS seats,
+
+                p.status AS payment_status,
+                p.amount AS payment_amount
+
+            FROM bookings b
+
+            JOIN shows sh ON sh.id = b.show_id
+            JOIN movies m ON m.id = sh.movie_id
+            JOIN rooms r ON r.id = sh.room_id
+            JOIN theaters th ON th.id = r.theater_id
+
+            LEFT JOIN LATERAL (
+                SELECT
+                    COUNT(*) AS ticket_count,
+                    STRING_AGG(
+                        s.row_label || s.seat_label,
+                        ', ' ORDER BY s.row_label, s.seat_label
+                    ) AS seats
+                FROM tickets tk
+                JOIN seats s ON s.id = tk.seat_id
+                WHERE tk.booking_id = b.id
+            ) t ON TRUE
+
+            LEFT JOIN LATERAL (
+                SELECT status, amount
+                FROM payments
+                WHERE booking_id = b.id
+                ORDER BY paid_at DESC NULLS LAST, id DESC
+                LIMIT 1
+            ) p ON TRUE
+
+            WHERE b.user_id = $1
+
+            ORDER BY sh.start_at DESC, b.id DESC
+            LIMIT 100
+        `, [user.id]);
+
+        res.json({
+            success: true,
+            bookings: result.rows
+        });
+
+    } catch (error) {
+        console.error("Customer booking history error:", error);
+
+        res.status(500).json({
+            error: "Could not load your booking history."
+        });
+    }
+});
+
+// =====================================
 // MOVIE SHOWTIMES
 // =====================================
 

@@ -1,6 +1,8 @@
+
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import LanguageDetector from "i18next-browser-languagedetector";
+
 import en from "./locales/en.json";
 import fi from "./locales/fi.json";
 
@@ -12,9 +14,19 @@ i18n
       en: { translation: en },
       fi: { translation: fi },
     },
+
     fallbackLng: "en",
     supportedLngs: ["en", "fi"],
-    interpolation: { escapeValue: false },
+
+    detection: {
+      order: ["localStorage", "navigator", "htmlTag"],
+      caches: ["localStorage"],
+      lookupLocalStorage: "rioLanguage",
+    },
+
+    interpolation: {
+      escapeValue: false,
+    },
   });
 
 export default i18n;
