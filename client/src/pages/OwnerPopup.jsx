@@ -1,6 +1,6 @@
 import { createPortal } from "react-dom";
 
-export const OWNER_PHONE = "+358 40 123 4567";   // put the owner's real number
+export const OWNER_PHONE = "(+358) 8 5542 3890 (Oulu)   (+358) 2 2641 7520 (Tampare)"; 
 
 const overlay = {
   position: "fixed", inset: 0, background: "rgba(0,0,0,.75)",
@@ -9,7 +9,7 @@ const overlay = {
 };
 const box = {
   background: "#1c1c1c", color: "#fff", border: "1px solid #e8bd70",
-  borderRadius: 12, padding: 28, maxWidth: 420, width: "90%", textAlign: "center",
+  borderRadius: 12, padding: 28, maxWidth: 820, width: "90%", textAlign: "center",
 };
 const btn = {
   padding: "12px 28px", borderRadius: 999, border: "none",
@@ -23,7 +23,7 @@ export default function OwnerPopup({ open, count, limit = 6, onYes, onCancel }) 
       <div style={box} role="dialog" aria-modal="true">
         <h2 style={{ color: "#e8bd70", marginTop: 0 }}>More than {limit} tickets</h2>
         <p>
-          You selected {count} seats. Reservations are limited to {limit} tickets, so
+          You selected {count} seats.Reservations are limited to {limit} tickets, so
           these tickets need immediate payment. To reserve more than {limit} tickets,
           please call the owner:
         </p>
