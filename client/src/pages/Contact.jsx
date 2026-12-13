@@ -129,7 +129,8 @@ export default function Contact() {
               <div className="contact-icon">☎</div>
               <div>
                 <h3>{t("contact.phone")}</h3>
-                <p>+358 44 3672898</p>
+                <p>(+358) 8 5542 3890 (Oulu)</p>
+                <p>(+358) 2 2641 7520 (Tampare)</p>
               </div>
             </div>
 
@@ -137,7 +138,8 @@ export default function Contact() {
               <div className="contact-icon">⌖</div>
               <div>
                 <h3>{t("contact.location")}</h3>
-                <p>Puistokatu 6</p>
+                <p>Kauppurienkatu 45, 90100 Oulu, Finland</p>
+                 <p>Hämeenkatu 27, 33100 Tampere, Finland</p>
               </div>
             </div>
 
