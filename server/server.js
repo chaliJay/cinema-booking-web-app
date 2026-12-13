@@ -13,10 +13,10 @@ const crypto = require("crypto");
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-const API_URL ="https://cinema-booking-web-app-server-rio-cinema-web-app.2.rahtiapp.fi";
+ const API_URL ="https://cinema-booking-web-app-server-rio-cinema-web-app.2.rahtiapp.fi";
     
 // For local development.
-//   const API_URL = "http://localhost:5000";
+  //const API_URL = "http://localhost:5000";
 
 // =====================================
 // STRIPE SETUP
@@ -64,6 +64,9 @@ app.use(express.json());
 
 const CINEMA_TZ = process.env.CINEMA_TZ || "Europe/Helsinki";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const MAX_RESERVE_SEATS = 6;        // reservations (pay later)
+const MAX_SEATS_PER_BOOKING = 50;   // pay-now bookings
 
 // =====================================
 // TEST SERVER
@@ -142,11 +145,11 @@ app.post("/api/create-checkout-session", async (req, res) => {
       return res.status(400).json({ error: "Invalid movie selected" });
     }
 
-    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 10) {
-      return res.status(400).json({
-        error: "Please select between 1 and 10 tickets"
-      });
-    }
+   if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_SEATS_PER_BOOKING) {
+  return res.status(400).json({
+    error: `Please select between 1 and ${MAX_SEATS_PER_BOOKING} tickets`
+  });
+}
 
     if (!Number.isInteger(Number(bookingId)) || Number(bookingId) < 1) {
       return res.status(400).json({ error: "Invalid booking ID" });
@@ -1849,7 +1852,7 @@ app.post("/api/bookings/quote", async (req, res) => {
       !Number.isInteger(Number(showId)) ||
       !Array.isArray(ticketTypes) ||
       ticketTypes.length < 1 ||
-      ticketTypes.length > 6 ||
+      ticketTypes.length > MAX_SEATS_PER_BOOKING ||
       !ticketTypes.every((t) => ["adult", "child"].includes(t))
     ) {
       return res.status(400).json({ error: "Invalid ticket data" });
@@ -1890,9 +1893,17 @@ app.post("/api/bookings", async (req, res) => {
         return res.status(400).json({ error: "Invalid show id" });
     }
 
-    if (!Array.isArray(seats) || seats.length < 1 || seats.length > 6) {
-        return res.status(400).json({ error: "Select 1 to 6 seats" });
-    }
+ if (!Array.isArray(seats) || seats.length < 1 || seats.length > MAX_SEATS_PER_BOOKING) {
+    return res.status(400).json({ error: `Select 1 to ${MAX_SEATS_PER_BOOKING} seats` });
+}
+
+// reservations (pay later) are limited, bigger groups must call the owner
+if (mode === "reserve" && seats.length > MAX_RESERVE_SEATS) {
+    return res.status(400).json({
+        error: `Reservations are limited to ${MAX_RESERVE_SEATS} tickets. Please call the owner to reserve more.`,
+        callOwner: true
+    });
+}
 
     if (!seats.every((seat) => seat && seat.row !== undefined && seat.number !== undefined)) {
         return res.status(400).json({ error: "Invalid seat data" });

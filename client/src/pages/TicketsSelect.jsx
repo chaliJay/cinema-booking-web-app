@@ -9,6 +9,9 @@ import "../css/ticketSelect.css";
 
 const getToken = () => localStorage.getItem("rioToken");
 
+const MAX_RESERVE = 6;               // reservations are limited to this many tickets
+const CONTACT_PATH = "/contact";     // use the real path of your Contact Us route
+
 const headers = () => ({
   "Content-Type": "application/json",
   ...(getToken() ? { Authorization: `Bearer ${getToken()}` } : {}),
@@ -97,6 +100,10 @@ export default function TicketSelect() {
 
   const handleContinue = () => {
     if (!complete) return;
+    if (mode === "reserve" && N > MAX_RESERVE) {
+    navigate(CONTACT_PATH);
+    return;
+  }
     navigate("/summary", { state: flow });
   };
 
@@ -114,7 +121,8 @@ export default function TicketSelect() {
             <section className="tk-box tk-gap">
               <h2>Buy or reserve tickets</h2>
               {quote && !quote.canReserve && (
-                <p className="tk-small">Ticket reservations are no longer possible for this screening.</p>
+                <p className="tk-small"> Reservations are limited to {MAX_RESERVE} tickets. You can pay for {N} tickets now,
+                or choose Reserve to contact the owner.</p>
               )}
               {quote?.canReserve && quote.payBy && (
                 <p className="tk-small">
@@ -128,7 +136,7 @@ export default function TicketSelect() {
                 </button>
                 <button
                   className={mode === "reserve" ? "active" : ""}
-                  onClick={() => setMode("reserve")}
+                  onClick={() =>  (N > MAX_RESERVE ? navigate(CONTACT_PATH) : setMode("reserve"))}
                   disabled={!quote?.canReserve}
                 >
                   Reserve

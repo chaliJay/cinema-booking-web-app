@@ -7,9 +7,10 @@ import Footer from "./Footer.jsx";
 import API_URL from "../config.js";
 import { useTranslation } from "react-i18next";
 import CheckoutSteps from "./CheckoutSteps.jsx";
+import OwnerPopup from "./OwnerPopup.jsx";
 
-const MAX_SEATS = 6;
-const MAX_TICKETS = 6;
+const MAX_RESERVE = 6; // reservations (pay later) are limited to this
+const MAX_SELECT  =  50;    // most seats one customer can select at once
 const ROOMS = {
   100: { rows: 10, perRow: 10 },
   200: { rows: 20, perRow: 10 },
@@ -116,6 +117,7 @@ export default function SeatReservation() {
   const [modalOpen, setModalOpen] = useState(false);
   const [paying, setPaying] = useState(false);
   const [message, setMessage] = useState("");
+  const [ownerPopup, setOwnerPopup] = useState(false);
 
   const roomSize = Number(show?.room_seats) === 200 ? 200 : 100;
   const { ROWS, ALL_SEATS } = SEAT_MAPS[roomSize];
@@ -209,8 +211,7 @@ useEffect(() => setHideWarn(false), [singleSeats]); // show again when the selec
     if (booked.includes(id) || restricted.includes(id)) return;
     setSelected((prev) => {
       if (prev.includes(id)) return prev.filter((s) => s !== id);
-      const next = [...prev, id];
-      return next.length > MAX_SEATS ? next.slice(1) : next; // drop the oldest
+      return prev.length >= MAX_SELECT ? prev : [...prev, id];
     });
   };
 
@@ -222,6 +223,15 @@ useEffect(() => setHideWarn(false), [singleSeats]); // show again when the selec
     }));
     navigate("/tickets", { state: { movie, theater, show, seats } });
   };
+
+  const handleConfirm = () => {
+  if (selected.length === 0) return;
+  if (selected.length > MAX_RESERVE) {      // more than 6: ask first
+    setOwnerPopup(true);
+    return;
+  }
+  goToTickets();
+};
 
 
   const openModal = () => {
@@ -384,9 +394,16 @@ const handlePayNow = async () => {
             Selected: {selected.length ? selected.length + " seat(s)" : "none"}
           </p>
 
+          {selected.length > MAX_RESERVE && (
+  <p className="seat-info">
+    More than {MAX_RESERVE} seats: these must be paid for immediately.
+  
+  </p>
+)}
+
           <button
             className="seat-confirm-btn"
-            onClick={goToTickets}
+            onClick={handleConfirm}
             disabled={selected.length === 0}
           >
             Confirm Booking
@@ -425,6 +442,8 @@ const handlePayNow = async () => {
               closeModal();
             }
           }}
+
+          
         >
           <div className="booking-content">
 
@@ -458,6 +477,7 @@ const handlePayNow = async () => {
                     : ""}
                 </p>
               </div>
+            
             </div>
 
             <div className="price-summary">
@@ -510,6 +530,14 @@ const handlePayNow = async () => {
           </div>
         </div>
       )}
+
+        <OwnerPopup
+                open={ownerPopup}
+                count={selected.length}
+                limit={MAX_RESERVE}
+                onCancel={() => setOwnerPopup(false)}
+                onYes={() => { setOwnerPopup(false); goToTickets(); }}
+              />
     </div>
     <Footer></Footer>
     </>
