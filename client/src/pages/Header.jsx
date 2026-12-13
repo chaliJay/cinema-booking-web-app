@@ -3,7 +3,9 @@ import { useState, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import LanguageSwitcher from "./LanguageSwitcher";
+import { SantaHat } from "./ChristmasDecor.jsx";
 import "../css/header.css";
+
 
 export default function Header({
   aboutHref = "/about",
@@ -66,7 +68,9 @@ export default function Header({
           className="rio-brand"
           onClick={() => setMenuOpen(false)}
         >
-            <img src="rio_cinema_logo.png" alt="rio_logo" width="80" height="80"></img>
+          <SantaHat>
+            <img src="/rio_cinema_logo.png" alt="rio_logo" width="80" height="80" />
+        </SantaHat>
         </Link>
 
         {/* MOBILE MENU BUTTON */}

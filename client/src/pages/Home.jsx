@@ -6,6 +6,7 @@ import "../css/home.css";
 import API_URL from "../config.js";
 import { useTranslation } from "react-i18next";
 import Footer from "./Footer.jsx";
+import { Snow } from "./ChristmasDecor.jsx";
 
 export default function Home() {
   const navigate = useNavigate();
@@ -72,6 +73,8 @@ export default function Home() {
           </video>
 
           <div className="hero-overlay"></div>
+
+          <Snow />
 
           <div className="hero-content">
 
