@@ -246,3 +246,27 @@
   width: fit-content;  
   margin: 0 auto;  
 }
+
+.back-btn {
+  background: none;
+  border: 1px solid #e8bd70;
+  color: #e8bd70;
+  padding: 8px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  margin: 10px 0;
+  font-size: 14px;
+  position: fixed;
+  left: 65px;
+  
+}
+
+.back-btn:hover {
+  background: #e8bd70;
+  color: #000;
+}
+
+.seat-main{
+  margin-top: 100px;
+}
+

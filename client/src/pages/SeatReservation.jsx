@@ -305,9 +305,12 @@ const handlePayNow = async () => {
     <Header />
 
     <div className="seat-page">
-         
 
-      {singleSeats.length > 0 && !hideWarn && (
+      <button type="button" className="back-btn" onClick={() => navigate(-1)}>
+        ← Back
+      </button>
+
+         {singleSeats.length > 0 && !hideWarn && (
         <div
           role="alert"
           style={{
