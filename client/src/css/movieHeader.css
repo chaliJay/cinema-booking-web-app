@@ -6,7 +6,8 @@
 
 .movie-hero-inner {
   display: grid;
-  grid-template-columns: 180px minmax(0, 1fr) 160px;
+  grid-template-columns: 180px minmax(0, 420px) 160px;
+  justify-content: center;
   gap: 32px;
   max-width: 1000px;
   margin: 0 auto;
@@ -113,7 +114,8 @@
 
 @media (max-width: 760px) {
   .movie-hero-inner {
-    grid-template-columns: 110px minmax(0, 1fr);
+    grid-template-columns: 180px minmax(0, 420px) 160px;
+    justify-content: center;
     gap: 20px;
   }
   .movie-hero-info { grid-column: 1 / -1; }
@@ -125,4 +127,22 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
+}
+
+.movie-hero {
+  position: relative;
+  overflow: hidden;
+}
+
+.movie-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--hero-image) center / cover no-repeat;
+  filter: blur(25px) brightness(0.4);
+  transform: scale(1.2); /* hides the soft edges */
+}
+
+.movie-hero > * {
+  position: relative;
 }

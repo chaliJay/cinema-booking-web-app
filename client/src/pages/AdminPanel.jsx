@@ -158,6 +158,9 @@ function Movies({ movies, act }) {
     ageRating: "",
     posterUrl: "",
     trailerUrl: "",
+    description: "",
+    releaseDate: "",
+    genres: "",
   };
 
   const [f, setF] = useState(emptyForm);
@@ -187,6 +190,9 @@ function Movies({ movies, act }) {
       ageRating: movie.age_rating || "",
       posterUrl: movie.poster_url || "",
       trailerUrl: movie.trailer_url || "",
+      description: movie.description || "",
+      releaseDate: movie.release_date?.slice(0, 10) || "",
+      genres: movie.genres || "",
     });
 
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -239,6 +245,9 @@ function Movies({ movies, act }) {
       ageRating: f.ageRating.trim(),
       posterUrl: f.posterUrl.trim(),
       trailerUrl: f.trailerUrl.trim(),
+      description: f.description.trim(),
+      releaseDate: f.releaseDate,
+      genres: f.genres.trim(),
     };
 
     const ok = await act(
@@ -333,6 +342,25 @@ function Movies({ movies, act }) {
               placeholder="https://www.youtube.com/watch?v=..."
             />
           </Field>
+
+          <Field label="Release date">
+        <input type="date" className="ap-input" value={f.releaseDate} onChange={set("releaseDate")} />
+      </Field>
+
+      <Field label="Genres">
+        <input className="ap-input" value={f.genres} onChange={set("genres")} placeholder="Action, Adventure" />
+      </Field>
+
+      <div style={{ gridColumn: "1 / -1" }}>
+        <Field label="Description">
+          <textarea className="ap-input" rows={5} value={f.description} onChange={set("description")} />
+        </Field>
+        {f.description && (
+          <Btn type="button" kind="danger" onClick={() => setF((p) => ({ ...p, description: "" }))}>
+            Delete description
+          </Btn>
+        )}
+      </div>
 
         </div>
 

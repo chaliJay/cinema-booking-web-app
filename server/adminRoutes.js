@@ -60,7 +60,7 @@ module.exports = function registerAdminRoutes(app, pool, getUserFromRequest) {
 
   // Add a movie
   app.post("/api/admin/movies", wrap(async (req, res) => {
-    const { title, runtimeMin, ageRating, posterUrl, trailerUrl } = req.body || {};
+    const { title, runtimeMin, ageRating, posterUrl, trailerUrl, description, releaseDate, genres  } = req.body || {};
 
     if (!title?.trim() || !(Number(runtimeMin) > 0)) {
       return res.status(400).json({
@@ -70,15 +70,18 @@ module.exports = function registerAdminRoutes(app, pool, getUserFromRequest) {
 
     const r = await pool.query(
       `INSERT INTO movies
-        (title, poster_url, trailer_url, age_rating, runtime_min)
-       VALUES ($1, $2, $3, $4, $5)
+        (title, poster_url, trailer_url, age_rating, runtime_min, description, release_date, genres)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
        RETURNING *`,
       [
         title.trim(),
         posterUrl?.trim() || null,
         trailerUrl?.trim() || null,
         ageRating?.trim() || null,
-        Number(runtimeMin)
+        Number(runtimeMin),
+        description?.trim() || null,
+        releaseDate || null,
+        genres?.trim() || null
       ]
     );
 
@@ -88,7 +91,7 @@ module.exports = function registerAdminRoutes(app, pool, getUserFromRequest) {
   // Edit an existing movie
   app.put("/api/admin/movies/:id", wrap(async (req, res) => {
     const id = Number(req.params.id);
-    const { title, runtimeMin, ageRating, posterUrl, trailerUrl } = req.body || {};
+    const { title, runtimeMin, ageRating, posterUrl, trailerUrl, description, releaseDate, genres } = req.body || {};
 
     if (!Number.isInteger(id) || id <= 0) {
       return res.status(400).json({ error: "Invalid movie ID." });
@@ -106,8 +109,11 @@ module.exports = function registerAdminRoutes(app, pool, getUserFromRequest) {
            poster_url = $2,
            trailer_url = $3,
            age_rating = $4,
-           runtime_min = $5
-       WHERE id = $6
+           runtime_min = $5,
+           description = $6,
+           release_date = $7,
+           genres = $8
+       WHERE id = $9
        RETURNING *`,
       [
         title.trim(),
@@ -115,6 +121,9 @@ module.exports = function registerAdminRoutes(app, pool, getUserFromRequest) {
         trailerUrl?.trim() || null,
         ageRating?.trim() || null,
         Number(runtimeMin),
+        description?.trim() || null,
+        releaseDate || null,
+        genres?.trim() || null,
         id
       ]
     );

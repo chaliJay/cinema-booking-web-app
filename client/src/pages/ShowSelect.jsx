@@ -123,14 +123,12 @@ export default function ShowSelect() {
     movie.imageUrl ||
     movie.backdropUrl;
 
-  const trailerEmbed = getTrailerEmbed(movie.trailerUrl || movie.trailer_url);
-
-  // change these if your API uses other field names
-  const description = movie.description || movie.overview;
-  const age = movie.ageRating ?? movie.age_rating ?? movie.ageLimit;
-  const runtime = formatRuntime(movie.duration ?? movie.runtime);
-  const releaseDate = formatDate(movie.releaseDate || movie.release_date);
-  const genres = formatGenres(movie.genres || movie.genre);
+  const trailerEmbed = getTrailerEmbed( movie.trailer_url);
+  const description = movie.description;
+  const age = movie.age_rating;
+  const runtime = formatRuntime(movie.runtime_min);
+  const releaseDate = formatDate(movie.release_date);
+  const genres = formatGenres(movie.genres);
 
   const toggleWatchlist = () => {
     const others = readWatchlist().filter((id) => id !== movie.id);
@@ -163,15 +161,18 @@ export default function ShowSelect() {
         />
       )}
 
-      <section className="movie-hero">
+      <section className="movie-hero" style={poster ? { "--hero-image": `url("${poster}")` } : undefined}>
         <div className="movie-hero-inner">
           {poster && (
             <img src={poster} alt={movie.title} className="movie-hero-poster" />
           )}
 
-          <div className="movie-hero-title">
-            <h1>{movie.title}</h1>
-            {age != null && age !== "" && <span className="movie-hero-age">{age}</span>}
+          <div className="movie-hero-main">
+            <div className="movie-hero-title">
+              <h1>{movie.title}</h1>
+              {age != null && age !== "" && <span className="movie-hero-age">{age}</span>}
+            </div>
+            
 
             <div className="movie-hero-actions">
               {trailerEmbed && (
@@ -190,13 +191,17 @@ export default function ShowSelect() {
                 <p className={`movie-hero-text ${expanded ? "open" : ""}`}>
                   {description}
                 </p>
-                <button className="movie-hero-more" onClick={() => setExpanded(!expanded)}>
-                  {expanded ? "Show less" : "Show more"}
-                </button>
               </>
             )}
           </div>
-        </div>
+          <aside className="movie-hero-info">
+          <dl>
+            <dt>Runtime</dt><dd>{runtime}</dd>
+            <dt>Release Date</dt><dd>{releaseDate}</dd>
+            <dt>Genres</dt><dd>{genres}</dd>
+          </dl>
+        </aside>
+        </div>    
 
         {showTrailer && (
           <iframe
@@ -218,7 +223,7 @@ export default function ShowSelect() {
 
         {theaters.length > 0 && (
           <div className="cinema-container">
-            <h3>1. Choose a cinema</h3>
+            <h3>Choose a cinema</h3>
 
             <div className="cinema-box">
               <button
@@ -257,7 +262,7 @@ export default function ShowSelect() {
 
         {theater && (
           <>
-            <h3>2. Select Time</h3>
+            <h3>Select Time</h3>
             <div className="show-list">
               {theater.shows.map((s) => (
                 <button
