@@ -425,3 +425,10 @@ ALTER TABLE bookings
   ADD COLUMN IF NOT EXISTS ticket_email_status VARCHAR(20) NOT NULL DEFAULT 'pending',
   ADD COLUMN IF NOT EXISTS ticket_email_attempted_at TIMESTAMPTZ,
   ADD COLUMN IF NOT EXISTS ticket_email_sent_at TIMESTAMPTZ;
+
+
+  --- Movie description
+
+    ALTER TABLE movies ADD COLUMN description TEXT;
+    ALTER TABLE movies ADD COLUMN release_date VARCHAR(10);
+    ALTER TABLE movies ADD COLUMN genres VARCHAR(255);

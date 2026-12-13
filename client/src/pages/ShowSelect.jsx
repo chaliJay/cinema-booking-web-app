@@ -191,6 +191,9 @@ export default function ShowSelect() {
                 <p className={`movie-hero-text ${expanded ? "open" : ""}`}>
                   {description}
                 </p>
+                  <button className="movie-hero-more" onClick={() => setExpanded(!expanded)}>
+                    {expanded ? "Show less" : "Show more"}
+                  </button>
               </>
             )}
           </div>
