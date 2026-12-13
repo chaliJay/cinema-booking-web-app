@@ -2,25 +2,86 @@ import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import Header from "./Header.jsx";
 import "../css/showSelect.css";
+import "../css/movieHeader.css";
 import API_URL from "../config.js";
-import { useTranslation } from "react-i18next";
 import Footer from "./Footer.jsx";
 import AgeWarningModal from "./AgeWarningModal.jsx";
 import { needsAgeWarning } from "../ageRating.js";
+
+const getTrailerEmbed = (url) => {
+  if (!url) return "";
+
+  try {
+    const parsed = new URL(url);
+    let videoId = "";
+
+    if (parsed.hostname === "youtu.be") {
+      videoId = parsed.pathname.slice(1).split("/")[0];
+    } else if (
+      parsed.hostname === "youtube.com" ||
+      parsed.hostname.endsWith(".youtube.com")
+    ) {
+      videoId = parsed.searchParams.get("v") || "";
+
+      if (parsed.pathname.startsWith("/embed/")) {
+        videoId = parsed.pathname.split("/")[2];
+      }
+    }
+
+    if (!/^[a-zA-Z0-9_-]{11}$/.test(videoId)) return "";
+
+    return `https://www.youtube-nocookie.com/embed/${videoId}`;
+  } catch {
+    return "";
+  }
+};
+
+// 158 -> "2h 38m"
+const formatRuntime = (value) => {
+  const minutes = Number(value);
+  if (!minutes) return value || "";
+  return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
+};
+
+// "2026-11-19" -> "19.11.2026"
+const formatDate = (value) => {
+  if (!value) return "";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString("fi-FI");
+};
+
+const formatGenres = (value) =>
+  Array.isArray(value)
+    ? value.map((g) => g?.name || g).join(", ")
+    : value || "";
+
+const readWatchlist = () => {
+  try {
+    const saved = JSON.parse(localStorage.getItem("rioWatchlist"));
+    return Array.isArray(saved) ? saved : [];
+  } catch {
+    return [];
+  }
+};
 
 export default function ShowSelect() {
   const navigate = useNavigate();
   const { state } = useLocation();
   const movie = state?.movie;
-   const { t } = useTranslation();
 
   const [theaters, setTheaters] = useState([]);
   const [loading, setLoading] = useState(true);
   const [theater, setTheater] = useState(null);
   const [show, setShow] = useState(null);
+  const [showTheaters, setShowTheaters] = useState(false);
+  const [showTrailer, setShowTrailer] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const [inWatchlist, setInWatchlist] = useState(() =>
+    readWatchlist().includes(movie?.id)
+  );
   const [ageOk, setAgeOk] = useState(
-  () => !needsAgeWarning(movie) || sessionStorage.getItem(`rioAgeOk-${movie?.id}`) === "1"
-);
+    () => !needsAgeWarning(movie) || sessionStorage.getItem(`rioAgeOk-${movie?.id}`) === "1"
+  );
 
   // load theaters and shows for this movie
   useEffect(() => {
@@ -29,8 +90,8 @@ export default function ShowSelect() {
     const fetchShows = async () => {
       try {
         const res = await fetch(`${API_URL}/api/movies/${movie.id}/shows`);
-        const data = await res.json();
-        setTheaters(data);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        setTheaters(await res.json());
       } catch (error) {
         console.error("Show fetching error", error);
       } finally {
@@ -55,9 +116,33 @@ export default function ShowSelect() {
     );
   }
 
-  const chooseTheater = (t) => {
-    setTheater(t);
+  const poster =
+    movie.posterUrl ||
+    movie.poster_url ||
+    movie.poster ||
+    movie.imageUrl ||
+    movie.backdropUrl;
+
+  const trailerEmbed = getTrailerEmbed(movie.trailerUrl || movie.trailer_url);
+
+  // change these if your API uses other field names
+  const description = movie.description || movie.overview;
+  const age = movie.ageRating ?? movie.age_rating ?? movie.ageLimit;
+  const runtime = formatRuntime(movie.duration ?? movie.runtime);
+  const releaseDate = formatDate(movie.releaseDate || movie.release_date);
+  const genres = formatGenres(movie.genres || movie.genre);
+
+  const toggleWatchlist = () => {
+    const others = readWatchlist().filter((id) => id !== movie.id);
+    const next = inWatchlist ? others : [...others, movie.id];
+    localStorage.setItem("rioWatchlist", JSON.stringify(next));
+    setInWatchlist(!inWatchlist);
+  };
+
+  const chooseTheater = (cinema) => {
+    setTheater(cinema);
     setShow(null);
+    setShowTheaters(false);
   };
 
   const goToSeats = () => {
@@ -78,9 +163,53 @@ export default function ShowSelect() {
         />
       )}
 
-      <div className="show-page">
-        <h2>{movie.title}</h2>
+      <section className="movie-hero">
+        <div className="movie-hero-inner">
+          {poster && (
+            <img src={poster} alt={movie.title} className="movie-hero-poster" />
+          )}
 
+          <div className="movie-hero-title">
+            <h1>{movie.title}</h1>
+            {age != null && age !== "" && <span className="movie-hero-age">{age}</span>}
+
+            <div className="movie-hero-actions">
+              {trailerEmbed && (
+                <button
+                  className="movie-hero-trailer"
+                  onClick={() => setShowTrailer(!showTrailer)}
+                >
+                  {showTrailer ? "Close trailer" : "Play trailer"}
+                  <i className={`fa-solid ${showTrailer ? "fa-xmark" : "fa-play"}`}></i>
+                </button>
+              )}
+            </div>
+
+            {description && (
+              <>
+                <p className={`movie-hero-text ${expanded ? "open" : ""}`}>
+                  {description}
+                </p>
+                <button className="movie-hero-more" onClick={() => setExpanded(!expanded)}>
+                  {expanded ? "Show less" : "Show more"}
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+
+        {showTrailer && (
+          <iframe
+            src={`${trailerEmbed}?autoplay=1`}
+            title={`${movie.title} trailer`}
+            className="movie-hero-video"
+            allow="autoplay; encrypted-media; picture-in-picture"
+            allowFullScreen
+          />
+        )}
+      </section>
+
+      <div className="show-page">
         {loading && <p>Loading shows...</p>}
 
         {!loading && theaters.length === 0 && (
@@ -88,20 +217,42 @@ export default function ShowSelect() {
         )}
 
         {theaters.length > 0 && (
-          <>
-            <h3>1. Select Theater</h3>
-            <div className="show-list">
-              {theaters.map((t) => (
-                <button
-                  key={t.id}
-                  className={`show-btn ${theater?.id === t.id ? "active" : ""}`}
-                  onClick={() => chooseTheater(t)}
-                >
-                  {t.name}
-                </button>
-              ))}
+          <div className="cinema-container">
+            <h3>1. Choose a cinema</h3>
+
+            <div className="cinema-box">
+              <button
+                className="cinema-select-button"
+                onClick={() => setShowTheaters(!showTheaters)}
+              >
+                <span className="cinema-location-icon">
+                  <i className="fa-solid fa-location-dot"></i>
+                </span>
+                <span className="cinema-select-text">
+                  Cinemas selected ({theater ? 1 : 0})
+                </span>
+                <span className="cinema-edit-icon">
+                  <i className="fa-regular fa-pen-to-square"></i>
+                </span>
+              </button>
+
+              {showTheaters && (
+                <div className="cinema-options">
+                  {theaters.map((c) => (
+                    <button
+                      key={c.id}
+                      className={`cinema-option ${theater?.id === c.id ? "selected" : ""}`}
+                      onClick={() => chooseTheater(c)}
+                    >
+                      <i className="fa-solid fa-location-dot"></i>
+                      <span>{c.name}</span>
+                      {theater?.id === c.id && <span className="cinema-check">✓</span>}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
-          </>
+          </div>
         )}
 
         {theater && (
@@ -129,7 +280,7 @@ export default function ShowSelect() {
           Select Seats
         </button>
       </div>
-    <Footer></Footer>
+      <Footer />
     </>
   );
 }

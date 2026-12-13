@@ -364,3 +364,100 @@ button.ap-seat:hover:not(.ap-off) { transform: translateY(-2px); border-color: v
 @media (max-width: 760px) {
   .ap-brand-link { flex: 1 0 100%; min-height: 52px; margin: 0 0 7px; padding: 0 5px 12px; }
 }
+
+
+/* Movie management */
+
+.ap-movie-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 16px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+}
+
+.ap-movie-info {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.ap-movie-poster {
+  width: 75px;
+  height: 105px;
+  object-fit: cover;
+  border-radius: 7px;
+  flex-shrink: 0;
+}
+
+.ap-movie-no-poster {
+  width: 75px;
+  height: 105px;
+  background: #333;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 11px;
+  color: #aaa;
+  flex-shrink: 0;
+}
+
+.ap-movie-details {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.ap-movie-details span {
+  font-size: 13px;
+  opacity: 0.75;
+}
+
+.ap-movie-details a {
+  color: #e50914;
+  text-decoration: none;
+  font-size: 13px;
+}
+
+.ap-movie-details a:hover {
+  text-decoration: underline;
+}
+
+.ap-movie-poster-preview {
+  width: 150px;
+  max-height: 220px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-top: 8px;
+}
+
+.ap-trailer-preview {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  border: none;
+  border-radius: 8px;
+  margin-top: 8px;
+}
+
+.ap-movie-actions {
+  flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+  .ap-movie-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .ap-movie-actions {
+    width: 100%;
+  }
+}

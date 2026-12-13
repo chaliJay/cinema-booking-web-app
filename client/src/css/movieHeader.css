@@ -1,0 +1,128 @@
+.movie-hero {
+  background: #262626;
+  color: #fff;
+  padding: 40px 20px;
+}
+
+.movie-hero-inner {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr) 160px;
+  gap: 32px;
+  max-width: 1000px;
+  margin: 0 auto;
+  text-align: left;
+}
+
+.movie-hero-poster {
+  grid-column: 1;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+}
+
+.movie-hero-main { grid-column: 2; }
+.movie-hero-info { grid-column: 3; }
+
+.movie-hero h1 {
+  margin: 0;
+  color: #ffff14;
+  font-size: 2.2rem;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.movie-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin: 28px 0;
+}
+
+.movie-hero button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.movie-hero button.movie-hero-trailer {
+  padding: 10px 24px;
+  border: 2px solid #fff;
+  border-radius: 999px;
+}
+
+.movie-hero button:focus-visible {
+  outline: 3px solid #ffff14;
+  outline-offset: 3px;
+}
+
+.movie-hero-plus {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #3a3a3a;
+}
+
+.movie-hero-text {
+  margin: 0 0 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.movie-hero-text.open { white-space: normal; }
+
+.movie-hero button.movie-hero-more {
+  color: #ffff14;
+  text-decoration: underline;
+}
+
+.movie-hero-age {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-bottom: 24px;
+  border-radius: 50%;
+  background: #555;
+  color: #ffff14;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.movie-hero-info dl { margin: 0; }
+.movie-hero-info dt { font-weight: 600; }
+.movie-hero-info dd { margin: 0 0 16px; font-size: 0.9rem; }
+
+.movie-hero-video {
+  display: block;
+  width: 100%;
+  max-width: 1000px;
+  aspect-ratio: 16 / 9;
+  margin: 32px auto 0;
+  border: 0;
+}
+
+@media (max-width: 760px) {
+  .movie-hero-inner {
+    grid-template-columns: 110px minmax(0, 1fr);
+    gap: 20px;
+  }
+  .movie-hero-info { grid-column: 1 / -1; }
+  .movie-hero h1 { font-size: 1.4rem; }
+}
+
+.movie-hero-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}

@@ -149,44 +149,323 @@ function Dashboard({ stats }) {
 }
 
 // ---------- Movies ----------
-function Movies({ movies, act }) {
-  const [f, setF] = useState({ title: "", runtimeMin: 100, ageRating: "", posterUrl: "" });
-  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
 
-  const add = async () => {
-    if (!f.title.trim()) return alert("Please type the movie title.");
-    const ok = await act(() => call("/admin/movies", "POST", f));
-    if (ok) setF({ ...f, title: "", posterUrl: "" });
+// ---------- Movies ----------
+function Movies({ movies, act }) {
+  const emptyForm = {
+    title: "",
+    runtimeMin: 100,
+    ageRating: "",
+    posterUrl: "",
+    trailerUrl: "",
   };
-  const remove = (m) => {
-    if (confirm(`Delete "${m.title}"? Its showtimes will be removed too.`))
-      act(() => call(`/admin/movies/${m.id}`, "DELETE"));
+
+  const [f, setF] = useState(emptyForm);
+  const [editingId, setEditingId] = useState(null);
+  const [saving, setSaving] = useState(false);
+
+  const set = (key) => (e) => {
+    setF((previous) => ({
+      ...previous,
+      [key]: e.target.value,
+    }));
   };
+
+  // Reset form
+  const reset = () => {
+    setF(emptyForm);
+    setEditingId(null);
+  };
+
+  // Edit movie
+  const edit = (movie) => {
+    setEditingId(movie.id);
+
+    setF({
+      title: movie.title || "",
+      runtimeMin: movie.runtime_min || 100,
+      ageRating: movie.age_rating || "",
+      posterUrl: movie.poster_url || "",
+      trailerUrl: movie.trailer_url || "",
+    });
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  // YouTube trailer preview
+  const getTrailerEmbed = (url) => {
+    if (!url) return "";
+
+    try {
+      const parsed = new URL(url);
+      let videoId = "";
+
+      if (parsed.hostname === "youtu.be" || parsed.hostname.endsWith(".youtu.be")) {
+        videoId = parsed.pathname.slice(1).split("/")[0];
+      } else if (
+        parsed.hostname === "youtube.com" ||
+        parsed.hostname.endsWith(".youtube.com")
+      ) {
+        videoId = parsed.searchParams.get("v") || "";
+
+        if (parsed.pathname.startsWith("/embed/")) {
+          videoId = parsed.pathname.split("/")[2];
+        }
+      }
+
+      if (!/^[a-zA-Z0-9_-]{11}$/.test(videoId)) return "";
+
+      return `https://www.youtube-nocookie.com/embed/${videoId}`;
+    } catch {
+      return "";
+    }
+  };
+
+  // Add or update movie
+  const save = async () => {
+    if (!f.title.trim()) {
+      return alert("Please enter the movie title.");
+    }
+
+    if (!(Number(f.runtimeMin) > 0)) {
+      return alert("Please enter a valid movie runtime.");
+    }
+
+    setSaving(true);
+
+    const payload = {
+      title: f.title.trim(),
+      runtimeMin: Number(f.runtimeMin),
+      ageRating: f.ageRating.trim(),
+      posterUrl: f.posterUrl.trim(),
+      trailerUrl: f.trailerUrl.trim(),
+    };
+
+    const ok = await act(
+      () =>
+        call(
+          editingId
+            ? `/admin/movies/${editingId}`
+            : "/admin/movies",
+          editingId ? "PUT" : "POST",
+          payload
+        )
+    );
+
+    setSaving(false);
+
+    if (ok) {
+      reset();
+    }
+  };
+
+  // Delete movie
+  const remove = (movie) => {
+    if (
+      confirm(
+        `Delete "${movie.title}"? Its showtimes will be removed too.`
+      )
+    ) {
+      act(() => call(`/admin/movies/${movie.id}`, "DELETE"));
+    }
+  };
+
+  const trailerEmbed = getTrailerEmbed(f.trailerUrl);
 
   return (
     <div className="ap-stack">
+
       <h2 className="ap-title">Movies</h2>
+
+      {/* Add / Edit Movie Form */}
       <Card>
-        <div className="ap-grid ap-grid-4">
-          <Field label="Movie title"><input className="ap-input" value={f.title} onChange={set("title")} /></Field>
-          <Field label="Length (minutes)"><input type="number" className="ap-input" value={f.runtimeMin} onChange={set("runtimeMin")} /></Field>
-          <Field label="Age rating (e.g. K12)"><input className="ap-input" value={f.ageRating} onChange={set("ageRating")} /></Field>
-          <Field label="Poster link (optional)"><input className="ap-input" value={f.posterUrl} onChange={set("posterUrl")} /></Field>
+
+        <h3 className="ap-subtitle">
+          {editingId ? "Edit Movie" : "Add New Movie"}
+        </h3>
+
+        <div className="ap-grid ap-grid-2">
+
+          <Field label="Movie title">
+            <input
+              className="ap-input"
+              value={f.title}
+              onChange={set("title")}
+              placeholder="Enter movie title"
+            />
+          </Field>
+
+          <Field label="Length (minutes)">
+            <input
+              type="number"
+              min="1"
+              className="ap-input"
+              value={f.runtimeMin}
+              onChange={set("runtimeMin")}
+            />
+          </Field>
+
+          <Field label="Age rating (e.g. K12)">
+            <input
+              className="ap-input"
+              value={f.ageRating}
+              onChange={set("ageRating")}
+              placeholder="e.g. K12"
+            />
+          </Field>
+
+          <Field label="Poster image URL">
+            <input
+              type="url"
+              className="ap-input"
+              value={f.posterUrl}
+              onChange={set("posterUrl")}
+              placeholder="https://example.com/poster.jpg"
+            />
+          </Field>
+
+          <Field label="YouTube trailer URL">
+            <input
+              type="url"
+              className="ap-input"
+              value={f.trailerUrl}
+              onChange={set("trailerUrl")}
+              placeholder="https://www.youtube.com/watch?v=..."
+            />
+          </Field>
+
         </div>
-        <div className="ap-mt"><Btn onClick={add}>+ Add movie</Btn></div>
+
+        {/* Poster preview */}
+        {f.posterUrl && (
+          <div className="ap-mt">
+            <p className="ap-label">Poster Preview</p>
+
+            <img
+              src={f.posterUrl}
+              alt="Movie poster preview"
+              className="ap-movie-poster-preview"
+              onError={(e) => {
+                e.currentTarget.style.display = "none";
+              }}
+              onLoad={(e) => {
+                e.currentTarget.style.display = "block";
+              }}
+            />
+          </div>
+        )}
+
+        {/* Trailer preview */}
+        {trailerEmbed && (
+          <div className="ap-mt">
+            <p className="ap-label">Trailer Preview</p>
+
+            <iframe
+              className="ap-trailer-preview"
+              src={trailerEmbed}
+              title="Movie trailer preview"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+            />
+          </div>
+        )}
+
+        <div className="ap-mt ap-wrap">
+
+          <Btn onClick={save} disabled={saving}>
+            {saving
+              ? "Saving..."
+              : editingId
+                ? "Save Changes"
+                : "+ Add Movie"}
+          </Btn>
+
+          {editingId && (
+            <Btn kind="secondary" onClick={reset}>
+              Cancel Edit
+            </Btn>
+          )}
+
+        </div>
+
       </Card>
+
+      {/* Existing Movies */}
       <Card>
-        {movies.length === 0 && <Empty text="No movies yet. Add your first one above." />}
-        {movies.map((m) => (
-          <div key={m.id} className="ap-row">
-            <span><b>{m.title}</b> – {m.runtime_min} min {m.age_rating && `– ${m.age_rating}`}</span>
-            <Btn kind="danger" onClick={() => remove(m)}>Delete</Btn>
+
+        <h3 className="ap-subtitle">Existing Movies</h3>
+
+        {movies.length === 0 && (
+          <Empty text="No movies yet. Add your first one above." />
+        )}
+
+        {movies.map((movie) => (
+          <div key={movie.id} className="ap-movie-item">
+
+            <div className="ap-movie-info">
+
+              {movie.poster_url ? (
+                <img
+                  src={movie.poster_url}
+                  alt={movie.title}
+                  className="ap-movie-poster"
+                />
+              ) : (
+                <div className="ap-movie-no-poster">
+                  No Poster
+                </div>
+              )}
+
+              <div className="ap-movie-details">
+
+                <b>{movie.title}</b>
+
+                <span>
+                  {movie.runtime_min} minutes
+                  {movie.age_rating && ` – ${movie.age_rating}`}
+                </span>
+
+                {movie.trailer_url && (
+                  <a
+                    href={movie.trailer_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Watch Trailer
+                  </a>
+                )}
+
+              </div>
+
+            </div>
+
+            <div className="ap-wrap ap-movie-actions">
+
+              <Btn
+                kind="secondary"
+                onClick={() => edit(movie)}
+              >
+                Edit
+              </Btn>
+
+              <Btn
+                kind="danger"
+                onClick={() => remove(movie)}
+              >
+                Delete
+              </Btn>
+
+            </div>
+
           </div>
         ))}
+
       </Card>
+
     </div>
   );
 }
+
 
 // ---------- Rooms & Seats ----------
 function Rooms({ rooms, act }) {

@@ -55,28 +55,102 @@ module.exports = function registerAdminRoutes(app, pool, getUserFromRequest) {
   }));
 
   // ---------- Movies ----------
+ 
+  // ---------- Movies ----------
+
+  // Add a movie
   app.post("/api/admin/movies", wrap(async (req, res) => {
-    const { title, runtimeMin, ageRating, posterUrl } = req.body || {};
-    if (!title?.trim() || !(Number(runtimeMin) > 0))
-      return res.status(400).json({ error: "Please enter a title and the length in minutes." });
+    const { title, runtimeMin, ageRating, posterUrl, trailerUrl } = req.body || {};
+
+    if (!title?.trim() || !(Number(runtimeMin) > 0)) {
+      return res.status(400).json({
+        error: "Please enter a title and the length in minutes."
+      });
+    }
+
     const r = await pool.query(
-      `INSERT INTO movies (title, poster_url, trailer_url, age_rating, runtime_min)
-       VALUES ($1, $2, '', $3, $4) RETURNING *`,
-      [title.trim(), posterUrl || null, ageRating || null, Number(runtimeMin)]
+      `INSERT INTO movies
+        (title, poster_url, trailer_url, age_rating, runtime_min)
+       VALUES ($1, $2, $3, $4, $5)
+       RETURNING *`,
+      [
+        title.trim(),
+        posterUrl?.trim() || null,
+        trailerUrl?.trim() || null,
+        ageRating?.trim() || null,
+        Number(runtimeMin)
+      ]
     );
+
     res.status(201).json(r.rows[0]);
   }));
 
+  // Edit an existing movie
+  app.put("/api/admin/movies/:id", wrap(async (req, res) => {
+    const id = Number(req.params.id);
+    const { title, runtimeMin, ageRating, posterUrl, trailerUrl } = req.body || {};
+
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ error: "Invalid movie ID." });
+    }
+
+    if (!title?.trim() || !(Number(runtimeMin) > 0)) {
+      return res.status(400).json({
+        error: "Please enter a title and the length in minutes."
+      });
+    }
+
+    const r = await pool.query(
+      `UPDATE movies
+       SET title = $1,
+           poster_url = $2,
+           trailer_url = $3,
+           age_rating = $4,
+           runtime_min = $5
+       WHERE id = $6
+       RETURNING *`,
+      [
+        title.trim(),
+        posterUrl?.trim() || null,
+        trailerUrl?.trim() || null,
+        ageRating?.trim() || null,
+        Number(runtimeMin),
+        id
+      ]
+    );
+
+    if (!r.rowCount) {
+      return res.status(404).json({ error: "Movie not found." });
+    }
+
+    res.json(r.rows[0]);
+  }));
+
+  // Delete a movie
   app.delete("/api/admin/movies/:id", wrap(async (req, res) => {
     const id = Number(req.params.id);
+
     const used = await pool.query(
-      `SELECT 1 FROM bookings b JOIN shows sh ON sh.id = b.show_id WHERE sh.movie_id = $1 LIMIT 1`, [id]);
-    if (used.rowCount)
-      return res.status(409).json({ error: "This movie already has reservations, so it cannot be deleted." });
+      `SELECT 1
+       FROM bookings b
+       JOIN shows sh ON sh.id = b.show_id
+       WHERE sh.movie_id = $1
+       LIMIT 1`,
+      [id]
+    );
+
+    if (used.rowCount) {
+      return res.status(409).json({
+        error: "This movie already has reservations, so it cannot be deleted."
+      });
+    }
+
     await pool.query("DELETE FROM shows WHERE movie_id = $1", [id]);
     await pool.query("DELETE FROM movies WHERE id = $1", [id]);
+
     res.json({ ok: true });
   }));
+
 
   // ---------- Rooms and seats ----------
   app.get("/api/admin/rooms", wrap(async (req, res) => {
