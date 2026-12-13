@@ -100,7 +100,13 @@ app.get("/api/cities", async (req, res) => {
 app.get("/api/movies", async (req, res) => {
     try {
         const result = await pool.query(
-            "SELECT * FROM movies ORDER BY id"
+            `SELECT m.*,
+            (SELECT MIN(sh.base_price) FROM shows sh
+                WHERE sh.movie_id = m.id
+                AND sh.status = 'scheduled'
+                AND sh.start_at > now()) AS min_price
+            FROM movies m
+            ORDER BY m.id`
         );
 
         res.json(result.rows);

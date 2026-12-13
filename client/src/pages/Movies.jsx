@@ -7,8 +7,6 @@ import API_URL from "../config.js";
 import { useTranslation } from "react-i18next";
 import Footer from "./Footer.jsx";
 
-const ticketPrice = 12;
-
 export default function Movies() {
   const navigate = useNavigate();
   const { t } = useTranslation();
@@ -261,8 +259,14 @@ export default function Movies() {
 
                       <div className="movie-card-bottom">
                         <div className="movie-price">
-                          <small>{t("movies.starting_from")}</small>
-                          <strong>€{ticketPrice.toFixed(2)}</strong>
+                          {movie.min_price != null ? (
+                            <>
+                              <small>{t("movies.starting_from")}</small>
+                              <strong>€{Number(movie.min_price).toFixed(2)}</strong>
+                            </>
+                          ) : (
+                            <strong>{t("movies.coming_soon", "Coming soon")}</strong>
+                          )}
                         </div>
 
                         <button
