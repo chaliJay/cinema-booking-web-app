@@ -366,7 +366,7 @@ const handlePayNow = async () => {
           const isBooked = booked.includes(seat.id);
           const isSelected = selected.includes(seat.id);
           const isRestricted = restricted.includes(seat.id);
-          const isWheelchair = seat.row === "1" && [2, 3, 4].includes(seat.number);
+          const isWheelchair = seat.row === "1" && [2, 3, 4, 5].includes(seat.number);
           return (
             <button
               key={seat.id}
