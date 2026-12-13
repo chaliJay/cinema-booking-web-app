@@ -1,0 +1,169 @@
+
+/* =====================================
+   RIO CINEMA - PAGE TRANSITION
+===================================== */
+
+.page-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  background:
+    radial-gradient(
+      circle at center,
+      rgba(49, 36, 17, 0.35),
+      #080808 65%
+    );
+
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+
+  transition:
+    opacity 0.25s ease,
+    visibility 0.25s ease;
+}
+
+.page-transition-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: all;
+}
+
+.transition-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+
+  animation: transitionAppear 0.4s ease;
+}
+
+.transition-logo-wrapper {
+  width: 115px;
+  height: 115px;
+  position: relative;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  margin-bottom: 22px;
+}
+
+.transition-logo {
+  width: 76px;
+  height: 76px;
+  object-fit: contain;
+  z-index: 2;
+
+  filter: drop-shadow(0 0 15px rgba(232, 189, 112, 0.25));
+}
+
+.transition-spinner {
+  position: absolute;
+  inset: 0;
+
+  border: 3px solid rgba(232, 189, 112, 0.12);
+  border-top: 3px solid #f5dba8;
+  border-right: 3px solid #bd9148;
+
+  border-radius: 50%;
+
+  animation: rioSpin 1s linear infinite;
+
+  box-shadow: 0 0 20px rgba(232, 189, 112, 0.12);
+}
+
+.transition-content h2 {
+  margin: 0;
+
+  color: #f5dba8;
+
+  font-size: 23px;
+  font-weight: 900;
+  letter-spacing: 5px;
+}
+
+.transition-content p {
+  margin: 12px 0 22px;
+
+  color: #a99a7e;
+
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 3px;
+}
+
+.transition-loading-line {
+  width: 150px;
+  height: 2px;
+
+  overflow: hidden;
+
+  background: rgba(232, 189, 112, 0.15);
+  border-radius: 10px;
+}
+
+.transition-loading-line span {
+  display: block;
+  width: 45%;
+  height: 100%;
+
+  background: linear-gradient(
+    90deg,
+    #bd9148,
+    #fff0c9,
+    #e8bd70
+  );
+
+  animation: rioLoading 0.9s ease-in-out infinite;
+}
+
+/* ANIMATIONS */
+
+@keyframes rioSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes rioLoading {
+  0% {
+    transform: translateX(-110%);
+  }
+
+  100% {
+    transform: translateX(330%);
+  }
+}
+
+@keyframes transitionAppear {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+  .transition-spinner,
+  .transition-loading-line span,
+  .transition-content {
+    animation: none !important;
+  }
+
+  .page-transition {
+    transition: none;
+  }
+}

@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { QRCodeSVG } from "qrcode.react";
 import Header from "./Header.jsx";
 import "../css/account.css";
 import API_URL from "../config.js";
@@ -15,6 +16,7 @@ export default function Account() {
   const [filter, setFilter] = useState("upcoming");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [printingBookingId, setPrintingBookingId] = useState(null);
 
   const isFinnish = (i18n.resolvedLanguage || i18n.language || "en")
     .startsWith("fi");
@@ -114,11 +116,56 @@ export default function Account() {
     if (value === "paid" || value === "succeeded") {
       return t("account.paid");
     }
+
     if (value === "pending") return t("account.pending");
     if (value === "failed") return t("account.failed");
 
     return status;
   }
+
+  // Build a QR URL containing the selected booking's ticket details.
+  function getTicketUrl(booking) {
+    const params = new URLSearchParams({
+      movie: booking.movie_title || "Rio Cinema Movie",
+      reference: String(booking.booking_id),
+      amount: String(Number(booking.total_price || 0)),
+      status: "PAID",
+    });
+
+    if (booking.start_at) {
+      params.set("showtime", booking.start_at);
+    }
+
+    if (booking.seats) {
+      params.set("seats", booking.seats);
+    }
+
+    return `${window.location.origin}/ticket-view?${params.toString()}`;
+  }
+
+  // Print only the selected booking.
+  function downloadBookingTicket(booking) {
+    setPrintingBookingId(booking.booking_id);
+  }
+
+  useEffect(() => {
+    if (printingBookingId === null) return;
+
+    const timer = setTimeout(() => {
+      window.print();
+    }, 500);
+
+    const handleAfterPrint = () => {
+      setPrintingBookingId(null);
+    };
+
+    window.addEventListener("afterprint", handleAfterPrint);
+
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("afterprint", handleAfterPrint);
+    };
+  }, [printingBookingId]);
 
   const upcomingBookings = useMemo(() => {
     const now = Date.now();
@@ -151,6 +198,85 @@ export default function Account() {
     <>
       <Header />
 
+      <style>{`
+        .account-download-ticket {
+          margin-top: 20px;
+          padding: 12px 22px;
+          background: linear-gradient(135deg, #e8bd70, #c49a52);
+          color: #111;
+          border: none;
+          border-radius: 7px;
+          font-weight: 700;
+          cursor: pointer;
+          transition: 0.2s ease;
+        }
+
+        .account-download-ticket:hover {
+          transform: translateY(-2px);
+          filter: brightness(1.08);
+        }
+
+        .account-print-qr {
+          display: none;
+        }
+
+        @media print {
+          body * {
+            visibility: hidden !important;
+          }
+
+          .account-booking-card.print-target,
+          .account-booking-card.print-target * {
+            visibility: visible !important;
+          }
+
+          .account-booking-card.print-target {
+            position: absolute !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100% !important;
+            max-width: 650px !important;
+            margin: 20px auto !important;
+            padding: 30px !important;
+            background: white !important;
+            color: #111 !important;
+            border: 2px solid #c49a52 !important;
+            box-shadow: none !important;
+          }
+
+          .account-booking-card.print-target * {
+            color: #111 !important;
+          }
+
+          .account-booking-card.print-target .booking-status,
+          .account-booking-card.print-target .account-download-ticket {
+            display: none !important;
+          }
+
+          .account-booking-card.print-target .account-print-qr {
+            display: block !important;
+            text-align: center !important;
+            margin-top: 30px !important;
+            padding-top: 20px !important;
+            border-top: 1px dashed #c49a52 !important;
+          }
+
+          .account-print-qr svg {
+            display: block !important;
+            margin: 15px auto !important;
+          }
+
+          .account-print-qr h2 {
+            color: #c49a52 !important;
+          }
+
+          @page {
+            size: A4;
+            margin: 10mm;
+          }
+        }
+      `}</style>
+
       <main className="account-page">
         <div className="account-container">
 
@@ -182,8 +308,7 @@ export default function Account() {
                   <h1>{t("account.title")}</h1>
 
                   <p>
-                    {t("account.welcome_back", { name: user.name })}
-                    {" "}
+                    {t("account.welcome_back", { name: user.name })}{" "}
                     {t("account.welcome_description")}
                   </p>
                 </div>
@@ -310,9 +435,18 @@ export default function Account() {
                       const isCancelled =
                         booking.booking_status === "cancelled";
 
+                      const isPaid = ["paid", "succeeded"].includes(
+                        (booking.payment_status || "").toLowerCase()
+                      );
+
+                      const isPrinting =
+                        printingBookingId === booking.booking_id;
+
                       return (
                         <article
-                          className="account-booking-card"
+                          className={`account-booking-card ${
+                            isPrinting ? "print-target" : ""
+                          }`}
                           key={booking.booking_id}
                         >
                           <div className="booking-card-top">
@@ -391,6 +525,31 @@ export default function Account() {
                                 {formatPrice(booking.total_price)}
                               </strong>
                             </div>
+                          </div>
+
+                          {isPaid && !isCancelled && (
+                            <button
+                              type="button"
+                              className="account-download-ticket"
+                              onClick={() => downloadBookingTicket(booking)}
+                            >
+                              ↓ Download Ticket (PDF)
+                            </button>
+                          )}
+
+                          <div className="account-print-qr">
+                            <h2>RIO CINEMA</h2>
+                            <p>MOVIE ADMISSION TICKET</p>
+
+                            <QRCodeSVG
+                              value={getTicketUrl(booking)}
+                              size={160}
+                              level="H"
+                              includeMargin
+                            />
+
+                            <p>Scan to view your ticket</p>
+                            <p>Thank you for choosing Rio Cinema!</p>
                           </div>
                         </article>
                       );
