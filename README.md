@@ -92,16 +92,16 @@ The platform also provides customer account management, cashier functionality, a
 ## 📸 Application Screenshots
 
 ### 🏠 Home Page
-![Rio Cinema Home Page](screenshots/home_page.png)
+![Rio Cinema Home Page](screenshots/home.png)
 
 ### 🎬 Movie Listings
-![Movie Listings](screenshots/movies.png)
+![Movie Listings](screenshots/movie_page.png)
 
 ### 🎟️ Seat Selection
-![Seat Selection](screenshots/seat_layout_.png)
+![Seat Selection](screenshots/seat_layout.png)
 
 ### 💳 Booking and Checkout
-![Bookint](screenshots/ticket_section.png)
+![Booking](screenshots/tickets_section.png)
 ![Checkout](screenshots/summary_page.png)
 
 ### 🧑‍💼 Cashier Dashboard
