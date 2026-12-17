@@ -89,6 +89,27 @@ The platform also provides customer account management, cashier functionality, a
 | dotenv | Environment configuration |
 | CORS | Cross-origin resource sharing |
 
+## 📸 Application Screenshots
+
+### 🏠 Home Page
+![Rio Cinema Home Page](screenshots/home_page.png)
+
+### 🎬 Movie Listings
+![Movie Listings](screenshots/movies.png)
+
+### 🎟️ Seat Selection
+![Seat Selection](screenshots/seat_layout_.png)
+
+### 💳 Booking and Checkout
+![Bookint](screenshots/ticket_section.png)
+![Checkout](screenshots/summary_page.png)
+
+### 🧑‍💼 Cashier Dashboard
+![Cashier Dashboard](screenshots/cashier_dashboard.png)
+
+### ⚙️ Admin Dashboard
+![Admin Dashboard](screenshots/admin_dashboard.png)
+
 ## 📁 Project Structure
 
 ```text
