@@ -390,4 +390,4 @@ For production deployment, configure the frontend API URL, backend CORS allowed 
 
 **Enjoy the movie. We'll take care of the experience!**
 
-Live : [https://github.com/chaliJay/cinema-booking-web-app](https://cinema-booking-web-app-client-rio-cinema-web-app.2.rahtiapp.fi/)
+Live : [https://cinema-booking-web-app-client-rio-cinema-web-app.2.rahtiapp.fi](https://cinema-booking-web-app-client-rio-cinema-web-app.2.rahtiapp.fi/)
